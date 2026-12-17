@@ -1,6 +1,7 @@
 import QRCode from "qrcode";
 import { paperNames, renderStrip } from "./strips";
 import { browserMediaUrl, isBrowserShot } from "./browserGallery";
+import { hostedQR, createHostedShare, closeHostedShare } from "./hostedShare";
 
 export type Shot = {
   id: string;
@@ -11,7 +12,7 @@ export type Shot = {
   temporary?: boolean;
 };
 const headers = { "X-Moxie": "local" };
-const destroy = (key: string) =>
+const destroy = (key: string) => hostedQR ? closeHostedShare(key) :
   fetch("/api/share/" + key, {
     method: "DELETE",
     headers,
@@ -177,8 +178,9 @@ export function savePanel(
         " · " +
         (file.size / 1048576).toFixed(2) +
         " MB" + (shot.temporary ? " · Temporary: download now" : "");
-      qr.disabled = isBrowserShot(shot.id);
-      if (qr.disabled) qr.textContent = "QR needs local server";
+      qr.disabled = !hostedQR && isBrowserShot(shot.id);
+      qr.textContent = qr.disabled ? "QR needs local server" : hostedQR ? "QR · Share encrypted copy" : "Show QR code";
+      qr.title = hostedQR ? "Upload only this encrypted photo for five minutes. Anyone with the complete link can open it." : "";
     } catch {
       if (seq === revision)
         summary.textContent = "Image unavailable. Try another photo.";
@@ -196,7 +198,7 @@ export function savePanel(
     panel.className = "library qr-panel";
     panel.innerHTML = `<div class="proof"><canvas aria-label="Scan to open image"></canvas></div>
     <div class="tools"><div class="lib-head">Scan to open</div>
-    <p>Use your phone camera on the same trusted Wi-Fi. Open the link and hold the image to save it.</p>
+    <p>${hostedQR ? "Scan on any internet-connected phone. Only this encrypted photo is shared for five minutes. Anyone with the complete link can open it." : "Use your phone camera on the same trusted Wi-Fi. Open the link and hold the image to save it."}</p>
     <div class="expiry" role="status">Creating link…</div><button>Close link</button></div>`;
     host.append(panel);
     find(".exporter").inert = true;
@@ -209,13 +211,14 @@ export function savePanel(
       qr.focus();
     };
     try {
-      const res = await fetch("/api/share", {
-        method: "POST",
-        headers,
-        body: form,
-      });
-      const data = await res.json();
-      if (!res.ok) throw Error(data.detail || "QR unavailable");
+      const data = hostedQR ? await createHostedShare(payload) : await (async () => {
+        const res = await fetch("/api/share", {
+          method: "POST", headers, body: form,
+        });
+        const result = await res.json();
+        if (!res.ok) throw Error(result.detail || "QR unavailable");
+        return result;
+      })();
       if (closed || seq !== revision) {
         void destroy(data.key);
         return;
@@ -231,13 +234,15 @@ export function savePanel(
       const tick = () => {
         const left = Math.max(0, Math.ceil((expiry - Date.now()) / 1000));
         status.textContent = left
-          ? "Link closes in " +
+          ? (data.reduced ? "Smaller JPEG copy · " : "") + "Link closes in " +
             Math.floor(left / 60) +
             ":" +
             String(left % 60).padStart(2, "0")
           : "Link expired";
         if (!left) {
           clearInterval(timer);
+          if (share) void destroy(share);
+          share = "";
           panel.querySelector("canvas")!.hidden = true;
         }
       };

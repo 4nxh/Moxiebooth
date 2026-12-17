@@ -101,7 +101,7 @@ try {
     "Image unavailable. Try another photo.",
   );
   await p.waitForSelector(".exporter .get[href^='blob:']", { timeout: 10000 });
-  assert.equal(await p.locator(".showQR").isDisabled(), true);
+  assert.equal(await p.locator(".showQR").isDisabled(), false); // hosted QR is opt-in
   const [download] = await Promise.all([
     p.waitForEvent("download"),
     p.locator(".exporter .get").click(),
