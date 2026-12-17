@@ -1,0 +1,851 @@
+import { paint, labels, start, frame, layer, live, video } from "./render";
+import gift from "../config.json";
+import { tone, setSound } from "./main";
+import { paperNames, renderStrip } from "./strips";
+import { openLibrary } from "./library";
+import { drawPrint, layouts, type PrintChoice } from "./printLibrary";
+let printChoice: PrintChoice | null = null;
+let libraryKey: ((k: string) => void) | undefined;
+const shotCount = () =>
+  printChoice ? layouts[printChoice.layout].slotCount : 4;
+function browseLibrary() {
+  mode = "library";
+  message("");
+  $("effect-name").textContent = "";
+  const preview = document.createElement("canvas");
+  paint(preview, fx, zoom, options[4], "");
+  libraryKey = openLibrary(
+    $("hud"),
+    preview,
+    printChoice,
+    caption,
+    stamp(),
+    (choice) => {
+      libraryKey = undefined;
+      if (!choice) {
+        change("papers");
+        return;
+      }
+      printChoice = choice;
+      options[1] = true;
+      movie = false;
+      change("live");
+      message(choice.design.name + " · " + shotCount() + "×", 1500);
+    },
+  );
+}
+const $ = (id: string) => document.getElementById(id)!;
+const wait = (n: number) => new Promise((r) => setTimeout(r, n));
+const jpeg = (c: HTMLCanvasElement, type = "image/jpeg") =>
+  new Promise<Blob>((resolve, reject) =>
+    c.toBlob((b) => (b ? resolve(b) : reject()), type, 0.97),
+  );
+import { savePanel, type Shot } from "./save";
+let saveKey: ((k: string) => void) | undefined;
+let pendingDedication = false;
+function openSave() {
+  const photo = shots[index];
+  if (!photo?.id.endsWith(".jpg") || mode !== "play") return;
+  mode = "save";
+  saveKey = savePanel(
+    $("hud"),
+    photo,
+    shots,
+    paper,
+    caption,
+    stamp() || new Date().toLocaleDateString("sv-SE"),
+    () => {
+      saveKey = undefined;
+      change("play");
+      if (pendingDedication) {
+        pendingDedication = false;
+        void dedication(gift.TENTH_MESSAGE);
+      }
+    },
+  );
+}
+const view = () => $("view") as HTMLCanvasElement;
+let shots: Shot[] = [],
+  index = 0,
+  zoom = 1,
+  mag = 1,
+  fx = 0,
+  disp = 0,
+  row = 0,
+  focus = false,
+  busy = false,
+  ready = false,
+  flash = true,
+  movie = false;
+let mode = "live",
+  comparing = false,
+  notice = 0;
+let cancelled = false,
+  stripActive = false;
+const titles = [
+  "Self timer",
+  "4-shot strip",
+  "Date stamp",
+  "Sound",
+  "Mirror",
+  "Strip layout",
+  "Caption",
+  "Camera tutorial",
+];
+let paper = 0,
+  caption = gift.STRIP_MESSAGE;
+let draft = 0,
+  guides = false,
+  effectTimeout = 0;
+const effectBase = () => Math.floor(fx / 9) * 9;
+function announce() {
+  const label = $("effect-name");
+  label.textContent = labels[fx];
+  clearTimeout(effectTimeout);
+  effectTimeout = window.setTimeout(() => (label.textContent = ""), 1500);
+}
+function selectEffect(i: number) {
+  fx = wrap(i, labels.length);
+  hud();
+  if (mode === "live") announce();
+}
+function showPapers(el: HTMLElement) {
+  const preview = document.createElement("canvas");
+  paint(preview, fx, zoom, options[4], "");
+  el.innerHTML =
+    '<div class="papers"><div class="paper-title"><button aria-label="Previous layout">◀</button><strong aria-live="polite"></strong><button aria-label="Next layout">▶</button></div><div class="rack"></div><button class="select">SET · Use strip</button></div>';
+  el.querySelectorAll<HTMLButtonElement>(".paper-title button").forEach(
+    (b, i) => (b.onclick = () => action(i ? "right" : "left", true)),
+  );
+  const rack = el.querySelector<HTMLElement>(".rack")!;
+  const actions = document.createElement("div");
+  actions.className = "paper-actions";
+  const open = document.createElement("button");
+  open.textContent = "Frame library";
+  open.onclick = browseLibrary;
+  actions.append(open, el.querySelector(".select")!);
+  el.querySelector(".papers")!.append(actions);
+  const date = stamp() || new Date().toLocaleDateString("sv-SE");
+  paperNames.forEach((name, i) => {
+    const b = document.createElement("button"),
+      c = document.createElement("canvas");
+    b.setAttribute("aria-label", name);
+    b.onclick = () => {
+      if (i === draft) action("ok", true);
+      else {
+        draft = i;
+        positionPapers();
+      }
+    };
+    b.append(c);
+    rack.append(b);
+    renderStrip(c, Array(4).fill(preview), i, caption, date, true).catch(() =>
+      message("Frame unavailable"),
+    );
+  });
+  el.querySelector<HTMLButtonElement>(".select")!.onclick = () =>
+    action("ok", true);
+  positionPapers();
+}
+function positionPapers() {
+  const title = $("hud").querySelector(".papers strong")!;
+  title.textContent =
+    draft + 1 + " / " + paperNames.length + "　" + paperNames[draft];
+  $("hud")
+    .querySelectorAll<HTMLButtonElement>(".rack button")
+    .forEach((button, i) => {
+      const mid = Math.floor(paperNames.length / 2);
+      const n = wrap(i - draft + mid, paperNames.length) - mid;
+      button.hidden = Math.abs(n) > 2;
+      button.style.setProperty("--n", String(n));
+      button.style.setProperty("--distance", String(Math.abs(n)));
+      button.setAttribute("aria-pressed", String(n === 0));
+    });
+}
+const options = [true, false, true, true, true];
+const stamp = () =>
+  options[2]
+    ? gift.SPECIAL_DATE ||
+      new Date().toLocaleDateString("sv-SE").replaceAll("-", ".")
+    : "";
+const media = (id: string) => "/api/media/" + id;
+const wrap = (n: number, len: number) => (n + len) % len;
+function message(text: string, ms = 2300) {
+  $("notice").textContent = text;
+  clearTimeout(notice);
+  notice = window.setTimeout(() => ($("notice").textContent = ""), ms);
+}
+async function api(
+  url: string,
+  body?: FormData,
+  method = body ? "POST" : "GET",
+) {
+  const res = await fetch(url, {
+    method,
+    headers: { "X-Moxie": "local" },
+    body,
+  });
+  if (!res.ok) throw Error("Local storage unavailable");
+  return res.json();
+}
+async function refresh() {
+  const current = shots[index];
+  const list: Shot[] = await api("/api/gallery");
+  if (
+    list.some(
+      (x) =>
+        x.state === "failed" &&
+        shots.find((s) => s.id === x.id)?.state === "pending",
+    )
+  )
+    message("Enhancement failed · Original kept");
+  shots = list;
+  index = Math.max(
+    0,
+    shots.findIndex((x) => x.id === current?.id),
+  );
+  if (
+    mode === "play" &&
+    current?.id.endsWith(".jpg") &&
+    current?.state !== shots[index]?.state
+  )
+    hud();
+}
+function hud() {
+  const el = $("hud"),
+    s = shots[index];
+  el.innerHTML = "";
+  if (mode === "papers") {
+    showPapers(el);
+    return;
+  }
+  if (mode === "effects") {
+    el.innerHTML =
+      '<div class="grid">' +
+      labels
+        .slice(effectBase(), effectBase() + 9)
+        .map(
+          (name, i) =>
+            '<button class="' +
+            (i === fx % 9 ? "selected" : "") +
+            '"><canvas></canvas><span>' +
+            name +
+            "</span></button>",
+        )
+        .join("") +
+      "</div>";
+    const pager = document.createElement("button");
+    pager.className = "page-key";
+    pager.textContent =
+      "W/T · " + (effectBase() / 9 + 1) + "/" + Math.ceil(labels.length / 9);
+    pager.title = "Next effects page";
+    pager.onclick = () => action("tele", true);
+    el.append(pager);
+    el.querySelectorAll<HTMLButtonElement>(".grid button").forEach(
+      (b, i) =>
+        (b.onclick = () => {
+          fx = effectBase() + i;
+          change("live");
+          announce();
+        }),
+    );
+  } else if (mode === "menu") {
+    el.innerHTML =
+      "<section>MENU　設定<hr>" +
+      titles
+        .map(
+          (t, i) =>
+            '<div class="' +
+            (row === i ? "chosen" : "") +
+            '">' +
+            t +
+            "<span>" +
+            (i >= 6
+              ? "SET"
+              : i === 5
+                ? printChoice
+                  ? layouts[printChoice.layout].label
+                  : paperNames[paper]
+                : options[i]
+                  ? i
+                    ? "ON"
+                    : "3s"
+                  : "OFF") +
+            "</span></div>",
+        )
+        .join("") +
+      "</section>";
+    el.querySelectorAll<HTMLElement>("section div").forEach((entry, i) => {
+      entry.style.cursor = "pointer";
+      entry.onclick = () => {
+        if (!entry.querySelector("input")) {
+          row = i;
+          action("ok", true);
+        }
+      };
+    });
+  } else if (mode === "grid") {
+    const page = Math.floor(index / 9) * 9;
+    el.innerHTML =
+      '<div class="grid">' +
+      shots
+        .slice(page, page + 9)
+        .map(
+          (s, i) =>
+            '<div class="' +
+            (page + i === index ? "selected" : "") +
+            '">' +
+            (s.id.endsWith("jpg")
+              ? '<img src="' + media(s.enhanced || s.id) + '">'
+              : "▶ MOVIE") +
+            "</div>",
+        )
+        .join("") +
+      "</div>";
+  } else if (mode === "play" || mode === "delete") {
+    if (!s) {
+      el.innerHTML = "<center>Gallery empty　·　C ↩</center>";
+      return;
+    }
+    const photo = s.id.endsWith("jpg");
+    el.innerHTML =
+      (photo
+        ? '<img style="transform:scale(' +
+          mag +
+          ')" src="' +
+          media((!comparing && s.enhanced) || s.id) +
+          '">'
+        : '<video playsinline src="' + media(s.id) + '"></video>') +
+      "<header>▶ " +
+      (index + 1) +
+      " / " +
+      shots.length +
+      "<span>" +
+      (photo
+        ? comparing
+          ? "Original"
+          : s.enhanced
+            ? "Enhanced 2×"
+            : s.state === "pending"
+              ? "Developing…"
+              : "Original"
+        : "SET ▶") +
+      "</span></header>";
+    if (mode === "play") {
+      const save = document.createElement("a");
+      save.download = (comparing ? null : s.enhanced) || s.id;
+      save.href = media(save.download);
+      save.className = "download";
+      save.textContent = photo ? "↓ Save / QR" : "↓ Save";
+      if (photo)
+        save.onclick = (e) => {
+          e.preventDefault();
+          openSave();
+        };
+      el.append(save);
+    }
+    if (mode === "delete")
+      el.innerHTML +=
+        "<center>Delete this capture? <br>SET · Delete　 F · Cancel</center>";
+  } else if (mode === "live") {
+    el.innerHTML =
+      (disp < 2
+        ? "<header>" +
+          (movie
+            ? "動画 MOVIE"
+            : options[1]
+              ? shotCount() + " SHOT"
+              : "写真 PHOTO") +
+          " " +
+          (live ? "" : " DEMO") +
+          "<span>" +
+          String(shots.length).padStart(4, "0") +
+          '　<span class="battery"></span></span></header>'
+        : "") +
+      (disp === 0
+        ? "<footer>" +
+          labels[fx] +
+          "　" +
+          zoom.toFixed(1) +
+          '× <button class="strip-link" title="Choose a photo strip · S">' +
+          (movie
+            ? ""
+            : options[1]
+              ? printChoice
+                ? layouts[printChoice.layout].label
+                : paperNames[paper]
+              : "↑ Strips") +
+          "</button><span>" +
+          (!movie && (options[0] || options[1]) ? "◷ 3s " : "") +
+          (flash ? "ϟ" : "") +
+          "</span></footer>"
+        : "") +
+      (focus || disp === 0
+        ? '<i class="' + (focus ? "locked" : "") + '"></i>'
+        : "") +
+      (guides ? '<div class="guides"></div>' : "");
+    const link = el.querySelector<HTMLButtonElement>(".strip-link");
+    if (link) {
+      link.hidden = movie;
+      link.onclick = () => action("strips", true);
+    }
+  }
+}
+function change(next: string) {
+  $("effect-name").textContent = "";
+  if (next === "papers") message("");
+  mode = next;
+  mag = 1;
+  comparing = false;
+  focus = false;
+  hud();
+}
+let recorder: MediaRecorder | undefined,
+  started = 0;
+async function record() {
+  if (recorder) {
+    busy = true;
+    recorder.stop();
+    $("lamp").className = "";
+    return;
+  }
+  busy = true;
+  const feed = view().captureStream(30);
+  try {
+    try {
+      const mic = await navigator.mediaDevices.getUserMedia({ audio: true });
+      feed.addTrack(mic.getAudioTracks()[0]);
+    } catch {
+      message("Mic unavailable · Recording silent video", 4000);
+    }
+    const formats = feed.getAudioTracks().length
+      ? [
+          "video/mp4;codecs=avc1.42001E,mp4a.40.2",
+          "video/mp4",
+          "video/webm;codecs=vp8,opus",
+          "video/webm",
+        ]
+      : ["video/mp4", "video/webm"];
+    const mimeType = formats.find((m) => MediaRecorder.isTypeSupported(m));
+    const r = new MediaRecorder(feed, mimeType ? { mimeType } : {});
+    const chunks: Blob[] = [];
+    r.ondataavailable = (e) => {
+      if (e.data.size) chunks.push(e.data);
+    };
+    r.onstop = async () => {
+      $("lamp").className = "";
+      feed.getTracks().forEach((t) => t.stop());
+      recorder = undefined;
+      $("rec").textContent = "";
+      try {
+        if (!chunks.length) throw Error();
+        const data = new FormData();
+        data.append(
+          "original",
+          new Blob(chunks, { type: chunks[0].type || mimeType }),
+        );
+        shots.unshift(await api("/api/video", data));
+        index = 0;
+        change("play");
+      } catch {
+        message("Video save failed");
+      } finally {
+        busy = false;
+      }
+    };
+    r.start();
+    view().getContext("2d")!.drawImage(view(), 0, 0);
+    started = performance.now();
+    recorder = r;
+    $("lamp").className = "recording";
+  } catch {
+    feed.getTracks().forEach((t) => t.stop());
+    message("Recording unavailable");
+  } finally {
+    busy = false;
+  }
+}
+let last = 0;
+function loop(t: number) {
+  requestAnimationFrame(loop);
+  if (recorder)
+    $("rec").textContent =
+      "● REC " + new Date(Math.max(0, t - started)).toISOString().slice(14, 19);
+  if (ready && mode === "effects" && t - last > 88) {
+    last = t;
+    $("hud")
+      .querySelectorAll("canvas")
+      .forEach((canvas, i) =>
+        paint(canvas, effectBase() + i, zoom, options[4], "", false, true),
+      );
+  }
+  if (!ready || t - last < 31 || !["live", "menu"].includes(mode)) return;
+  last = t;
+  paint(view(), fx, zoom, options[4], stamp());
+}
+async function dedication(line: string) {
+  const title = document.createElement("h1"),
+    body = document.createElement("p");
+  title.textContent = "For " + gift.HER_NAME;
+  $("gift").replaceChildren(title, body);
+  $("gift").hidden = false;
+  await wait(280);
+  tone(659, 0.42, 659);
+  setTimeout(() => tone(988, 0.48, 988), 160);
+  for (const letter of line) {
+    body.textContent += letter;
+    await wait(Math.min(47, 3200 / line.length));
+  }
+  await wait(1400);
+  $("gift").hidden = true;
+}
+let showTutorial: () => void;
+export async function boot(openTutorial: () => void) {
+  showTutorial = openTutorial;
+  try {
+    const values = await api("/api/config");
+    for (const key of Object.keys(gift) as (keyof typeof gift)[]) {
+      if (typeof values[key] === "string") gift[key] = values[key];
+    }
+    caption = gift.STRIP_MESSAGE;
+  } catch {
+    message("Check config.json · Using built-in messages", 6500);
+  }
+  await dedication(gift.MY_MESSAGE);
+  try {
+    await start();
+  } catch {
+    message("Camera unavailable · Demo mode", 5000);
+  }
+  try {
+    await refresh();
+  } catch {
+    message("Gallery offline");
+  }
+  if (!document.createElement("canvas").getContext("webgl2"))
+    message("WebGL2 unavailable · Limited effects", 5000);
+  view().animate([{ opacity: 0 }, { opacity: 1 }], 700);
+  ready = true;
+  hud();
+  try {
+    if (!localStorage.getItem("moxie.tour.v1")) showTutorial();
+  } catch {
+    showTutorial();
+  }
+  requestAnimationFrame(loop);
+  setInterval(() => {
+    if (shots.some((s) => s.state === "pending")) refresh().catch(() => {});
+  }, 2500);
+}
+async function shoot() {
+  busy = true;
+  try {
+    const strip = options[1],
+      parts: Blob[] = [];
+    const frameIds: string[] = [];
+    stripActive = strip;
+    cancelled = false;
+    let surprise = false;
+    const total = strip ? shotCount() : 1;
+    for (let n = 0; n < total; n++) {
+      if (options[0] || strip)
+        for (let i = 3; i; i--) {
+          if (cancelled) return;
+          $("count").textContent =
+            (strip ? n + 1 + "/" + total + " · " : "") + i;
+          tone(980, 0.16, 980);
+          $("lamp").className = "countdown";
+          await wait(400);
+          $("lamp").className = "";
+          await wait(600);
+        }
+      $("count").textContent = "";
+      if (cancelled) return;
+      const still = document.createElement("canvas");
+      const print = strip ? document.createElement("canvas") : undefined;
+      paint(still, fx, zoom, options[4], stamp(), true, false, print);
+      const files = Promise.all([
+        jpeg(still),
+        jpeg(frame),
+        jpeg(layer, "image/png"),
+      ]);
+      if (flash)
+        $("lcd").animate(
+          [{ filter: "brightness(0) invert(1)" }, { filter: "none" }],
+          { duration: 260 },
+        );
+      const [original, clean, overlay] = await files;
+      if (print) parts.push(await jpeg(print));
+      const form = new FormData();
+      form.append("original", original);
+      form.append("clean", clean);
+      form.append("layer", overlay);
+      const saved = await api("/enhance", form);
+      frameIds.push(saved.id);
+      shots.unshift(saved);
+      if (saved.count === 10) surprise = true;
+      if (saved.state === "failed")
+        message("Enhancement unavailable · Original kept");
+      hud();
+    }
+    if (strip) {
+      const c = document.createElement("canvas");
+      const images = await Promise.all(
+        parts.map((blob) => createImageBitmap(blob)),
+      );
+      try {
+        if (printChoice) drawPrint(c, images, printChoice, caption, stamp());
+        else
+          await renderStrip(
+            c,
+            images,
+            paper,
+            caption,
+            stamp() || new Date().toLocaleDateString("sv-SE"),
+          );
+      } finally {
+        images.forEach((image) => image.close());
+      }
+      const form = new FormData();
+      form.append("original", await jpeg(c));
+      for (const name of frameIds) form.append("frames", name);
+      shots.unshift(await api("/api/strip", form));
+    }
+    index = 0;
+    change("play");
+    await wait(2000);
+    if (saveKey) {
+      pendingDedication = surprise;
+      return;
+    }
+    await $("hud").animate(
+      [{ transform: "none" }, { transform: "translate(50%,55%) scale(.01)" }],
+      250,
+    ).finished;
+    if (saveKey) {
+      pendingDedication = surprise;
+      return;
+    }
+    if (surprise) await dedication(gift.TENTH_MESSAGE);
+    change("live");
+  } catch {
+    message("Capture failed · Check local server");
+  } finally {
+    busy = false;
+    stripActive = false;
+    $("count").textContent = "";
+    lockFocus(false);
+  }
+}
+function lockFocus(enabled: boolean) {
+  const track = (video.srcObject as MediaStream | null)?.getVideoTracks()[0];
+  if (!track) return;
+  const caps = track.getCapabilities?.() as { focusMode?: string[] };
+  const focusMode = enabled ? "manual" : "continuous";
+  if (
+    caps?.focusMode?.includes("manual") &&
+    caps.focusMode.includes("continuous")
+  )
+    void track
+      .applyConstraints({
+        advanced: [{ focusMode } as MediaTrackConstraintSet],
+      })
+      .catch(() => {});
+}
+export function action(k: string, down: boolean) {
+  if (saveKey) {
+    if (down) saveKey(k);
+    return;
+  }
+  if (stripActive && down && (k === "right" || k === "left")) {
+    selectEffect(fx + (k === "right" ? 1 : -1));
+    return;
+  }
+  if (stripActive && down && k === "menu") {
+    cancelled = true;
+    return;
+  }
+  if (!ready || busy) return;
+  if (mode === "play" && k === "save" && down) {
+    openSave();
+    return;
+  }
+  if (mode === "library") {
+    if (down) libraryKey?.(k);
+    return;
+  }
+  const input = $("hud").querySelector("input");
+  if (input && down) {
+    caption = input.value;
+    hud();
+    return;
+  }
+  const dir = k === "left" || k === "up" || k === "wide" ? -1 : 1;
+  if (k === "shutter" && mode === "live") {
+    if (!down && !focus) return;
+    if (!movie && down) lockFocus(true);
+    focus = down;
+    hud();
+    if (!down) void (movie ? record() : shoot());
+    return;
+  }
+  if (k === "ok" && mode === "play" && shots[index]) {
+    const clip = $("hud").querySelector("video");
+    if (clip) {
+      if (down) clip.paused ? void clip.play() : clip.pause();
+    } else {
+      comparing = down;
+      hud();
+    }
+    return;
+  }
+  if (
+    !down ||
+    focus ||
+    (recorder && !["left", "right", "wide", "tele", "disp"].includes(k))
+  )
+    return;
+  if (mode === "delete") {
+    if (k === "ok")
+      api(media(shots[index].id), undefined, "DELETE")
+        .then(() => refresh())
+        .then(() => change("play"))
+        .catch(() => message("Delete failed"));
+    else change("play");
+    return;
+  }
+  if (k === "library" || (mode === "papers" && k === "bs")) {
+    browseLibrary();
+    return;
+  }
+  if (mode === "papers") {
+    if (k === "ok") {
+      paper = draft;
+      printChoice = null;
+      options[1] = true;
+      movie = false;
+      change("live");
+      message(paperNames[paper] + " · 4 shots", 1400);
+    } else if (["left", "right", "wide", "tele", "up", "down"].includes(k)) {
+      draft = wrap(draft + dir, paperNames.length);
+      positionPapers();
+    } else if (["menu", "cancel", "camera", "strips"].includes(k))
+      change("live");
+    return;
+  }
+  if (k === "strips" || (mode === "live" && k === "up")) {
+    draft = paper;
+    change("papers");
+    return;
+  }
+  if (mode === "live" && k === "down") {
+    guides = !guides;
+    hud();
+    return;
+  }
+  if (k === "camera") {
+    if (mode === "live") movie = !movie;
+    change("live");
+    return;
+  }
+  if (k === "play") {
+    index = 0;
+    change(mode === "play" ? "live" : "play");
+    return;
+  }
+  if (k === "bs") {
+    change(mode === "effects" ? "live" : "effects");
+    return;
+  }
+  if (mode === "effects") {
+    if (k === "ok") {
+      change("live");
+      announce();
+      return;
+    }
+    const base = effectBase();
+    if (k === "wide" || k === "tele") fx = wrap(fx + dir * 9, labels.length);
+    if (k === "up" || k === "down") fx = base + wrap((fx % 9) + dir * 3, 9);
+    if (k === "left" || k === "right") fx = wrap(fx + dir, labels.length);
+    if (effectBase() !== base) {
+      hud();
+      return;
+    }
+    $("hud")
+      .querySelectorAll(".grid button")
+      .forEach((el, i) => el.classList.toggle("selected", fx % 9 === i));
+    return;
+  }
+  if (k === "menu") {
+    change(mode === "menu" ? "live" : "menu");
+    return;
+  }
+  if (mode === "menu") {
+    if (k === "up" || k === "down") row = wrap(row + dir, titles.length);
+    if (["left", "right", "ok"].includes(k)) {
+      if (row === 7) {
+        row = 0;
+        change("live");
+        showTutorial();
+        return;
+      }
+      if (row === 5) {
+        draft = paper;
+        change("papers");
+        return;
+      } else if (row === 6) {
+        const input = document.createElement("input");
+        input.value = caption;
+        input.maxLength = 36;
+        input.setAttribute("aria-label", "Strip caption");
+        input.onkeydown = (e) => {
+          if (e.key === "Enter" || e.key === "Escape") {
+            if (e.key === "Enter") caption = input.value;
+            input.blur();
+            hud();
+          }
+          e.stopPropagation();
+        };
+        $("hud").querySelector(".chosen")!.replaceChildren(input);
+        input.focus();
+        input.select();
+        return;
+      } else {
+        options[row] = !options[row];
+        setSound(options[3]);
+      }
+    }
+  } else if (mode === "play" || mode === "grid") {
+    if (!shots.length) return;
+    if (k === "flash") {
+      change("delete");
+      return;
+    }
+    if (k === "wide" && mag === 1) {
+      change("grid");
+      return;
+    }
+    if (mode === "grid" && (k === "ok" || k === "tele")) {
+      change("play");
+      return;
+    }
+    if (k === "tele" || k === "wide") mag = Math.max(1, Math.min(4, mag + dir));
+    else if (["left", "right", "up", "down"].includes(k)) {
+      index = wrap(
+        index + dir * (mode === "grid" && ["up", "down"].includes(k) ? 3 : 1),
+        shots.length,
+      );
+      mag = 1;
+    }
+  } else {
+    if (k === "flash") flash = !flash;
+    if (k === "disp") disp = (disp + 1) % 3;
+    if (k === "wide" || k === "tele")
+      zoom = Math.max(1, Math.min(4, zoom + 0.25 * dir));
+    if (k === "left" || k === "right") {
+      selectEffect(fx + dir);
+      return;
+    }
+  }
+  hud();
+}

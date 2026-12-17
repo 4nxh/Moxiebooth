@@ -1,0 +1,35 @@
+{
+  "name": "moxiebooth",
+  "version": "1.0.0",
+  "description": "A local silver compact camera and private photo booth for two.",
+  "main": "index.js",
+  "scripts": {
+    "test": "node tests/tutorial.mjs && node tests/camera.mjs && node tests/video.mjs && node tests/strip.mjs && node tests/layout.mjs && node tests/library.mjs && node tests/save.mjs",
+    "build": "tsc --noEmit && vite build",
+    "start": "npm run build && node start.mjs",
+    "dev": "vite",
+    "setup": "node setup.mjs",
+    "test-server": "npm run build && node start.mjs --test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@fontsource/dotgothic16": "^5.3.2",
+    "@fontsource/zen-kaku-gothic-new": "^5.3.2",
+    "@mediapipe/tasks-vision": "^1.4.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "playwright-core": "^1.66.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4"
+  },
+  "devDependencies": {
+    "@types/qrcode": "^1.5.6",
+    "prettier": "^3.10.3"
+  }
+}

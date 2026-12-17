@@ -1,0 +1,1726 @@
+{
+ "layouts": [
+  {
+   "label": "Photo strip",
+   "width": 1200,
+   "height": 3600,
+   "columns": 1,
+   "rows": 4,
+   "slotCount": 4,
+   "cellWidth": 1040,
+   "cellHeight": 720,
+   "padding": 80,
+   "gap": 40,
+   "radius": 22
+  },
+  {
+   "label": "Photo grid",
+   "width": 1200,
+   "height": 1800,
+   "columns": 2,
+   "rows": 2,
+   "slotCount": 4,
+   "cellWidth": 520,
+   "cellHeight": 690,
+   "padding": 60,
+   "gap": 40,
+   "radius": 22
+  },
+  {
+   "label": "Mini strip",
+   "width": 1000.0,
+   "height": 2500,
+   "columns": 1,
+   "rows": 3,
+   "slotCount": 3,
+   "cellWidth": 880,
+   "cellHeight": 630,
+   "padding": 60,
+   "gap": 36,
+   "radius": 24
+  },
+  {
+   "label": "Side by side",
+   "width": 1800,
+   "height": 1400,
+   "columns": 2,
+   "rows": 1,
+   "slotCount": 2,
+   "cellWidth": 800,
+   "cellHeight": 1000.0,
+   "padding": 76,
+   "gap": 48,
+   "radius": 27
+  },
+  {
+   "label": "Cinema strip",
+   "width": 2100,
+   "height": 960,
+   "columns": 3,
+   "rows": 1,
+   "slotCount": 3,
+   "cellWidth": 620,
+   "cellHeight": 500,
+   "padding": 80,
+   "gap": 40,
+   "radius": 22
+  },
+  {
+   "label": "Square grid",
+   "width": 1600,
+   "height": 1600,
+   "columns": 2,
+   "rows": 2,
+   "slotCount": 4,
+   "cellWidth": 650,
+   "cellHeight": 650,
+   "padding": 70,
+   "gap": 36,
+   "radius": 28
+  },
+  {
+   "label": "Portrait print",
+   "width": 1200,
+   "height": 1800,
+   "columns": 1,
+   "rows": 1,
+   "slotCount": 1,
+   "cellWidth": 1040,
+   "cellHeight": 1330,
+   "padding": 80,
+   "gap": 0,
+   "radius": 32
+  },
+  {
+   "label": "Landscape postcard",
+   "width": 1800,
+   "height": 1200,
+   "columns": 1,
+   "rows": 1,
+   "slotCount": 1,
+   "cellWidth": 1640,
+   "cellHeight": 850,
+   "padding": 80,
+   "gap": 0,
+   "radius": 30
+  },
+  {
+   "label": "Contact sheet",
+   "width": 1500,
+   "height": 2200,
+   "columns": 2,
+   "rows": 3,
+   "slotCount": 6,
+   "cellWidth": 660,
+   "cellHeight": 560,
+   "padding": 70,
+   "gap": 38,
+   "radius": 21
+  },
+  {
+   "label": "Square keepsake",
+   "width": 1600,
+   "height": 1600,
+   "columns": 1,
+   "rows": 1,
+   "slotCount": 1,
+   "cellWidth": 1250,
+   "cellHeight": 1250,
+   "padding": 70,
+   "gap": 0,
+   "radius": 30
+  }
+ ],
+ "frames": [
+  [
+   "Lunar New Year",
+   "Lantern Lane",
+   "#891e30",
+   "#ffdf8f",
+   "#e15b57",
+   "lantern",
+   0
+  ],
+  [
+   "Lunar New Year",
+   "Plum Blossom",
+   "#f9e6df",
+   "#8b294a",
+   "#e597a3",
+   "blossom",
+   1
+  ],
+  [
+   "Lunar New Year",
+   "Lucky Coins",
+   "#711b31",
+   "#fae4ad",
+   "#e1aa4d",
+   "coin",
+   2
+  ],
+  [
+   "Lunar New Year",
+   "Crimson Fan",
+   "#ffe6cd",
+   "#812437",
+   "#c44751",
+   "fan",
+   3
+  ],
+  [
+   "Lunar New Year",
+   "Silk Knot",
+   "#963638",
+   "#fff1c9",
+   "#ffc47b",
+   "knot",
+   0
+  ],
+  [
+   "Lunar New Year",
+   "Jade Clouds",
+   "#d8ede0",
+   "#195643",
+   "#6caa90",
+   "cloud",
+   1
+  ],
+  [
+   "Lunar New Year",
+   "Mandarin Gold",
+   "#ffdfaf",
+   "#793b16",
+   "#db6941",
+   "coin",
+   2
+  ],
+  [
+   "Lunar New Year",
+   "Reunion Table",
+   "#502637",
+   "#fbdfb1",
+   "#d78475",
+   "fan",
+   3
+  ],
+  [
+   "Lunar New Year",
+   "Spring Wishes",
+   "#f7d8df",
+   "#882752",
+   "#dc6f8e",
+   "blossom",
+   0
+  ],
+  [
+   "Lunar New Year",
+   "Midnight Lanterns",
+   "#211d39",
+   "#fce1b6",
+   "#f08b69",
+   "lantern",
+   1
+  ],
+  [
+   "Christmas",
+   "Evergreen Christmas",
+   "#183e32",
+   "#fff0c9",
+   "#b55751",
+   "pine",
+   0
+  ],
+  [
+   "Christmas",
+   "Sugar Snow",
+   "#e5f5ff",
+   "#244c78",
+   "#88b7d1",
+   "snow",
+   1
+  ],
+  [
+   "Christmas",
+   "Candy Cane Lane",
+   "#fff4e9",
+   "#a6284a",
+   "#df6678",
+   "candy",
+   2
+  ],
+  [
+   "Christmas",
+   "Christmas Morning",
+   "#f6ddba",
+   "#714232",
+   "#b24951",
+   "gift",
+   3
+  ],
+  [
+   "Christmas",
+   "Midnight Baubles",
+   "#242c47",
+   "#ffe9b8",
+   "#d78196",
+   "ornament",
+   0
+  ],
+  [
+   "Christmas",
+   "Holly & Berries",
+   "#f5eee0",
+   "#225447",
+   "#b74259",
+   "berry",
+   1
+  ],
+  [
+   "Christmas",
+   "Tartan Parcel",
+   "#773342",
+   "#fff1d7",
+   "#ed9e76",
+   "gift",
+   2
+  ],
+  [
+   "Christmas",
+   "Cozy Mittens",
+   "#e5d9ec",
+   "#4d3467",
+   "#a96789",
+   "mittens",
+   3
+  ],
+  [
+   "Christmas",
+   "Starry Noel",
+   "#163852",
+   "#ffecc9",
+   "#e5bc75",
+   "star",
+   0
+  ],
+  [
+   "Christmas",
+   "Pine Lodge",
+   "#dfe8d9",
+   "#34493d",
+   "#9b6148",
+   "pine",
+   1
+  ],
+  [
+   "Cartoon",
+   "Mochi Cats",
+   "#fae9f1",
+   "#632d55",
+   "#dfa2bf",
+   "cat",
+   0
+  ],
+  [
+   "Cartoon",
+   "Pocket Bears",
+   "#f4e0c7",
+   "#69432f",
+   "#cb8d63",
+   "bear",
+   1
+  ],
+  [
+   "Cartoon",
+   "Bunny Picnic",
+   "#e8f1d8",
+   "#40532b",
+   "#8bb56a",
+   "bunny",
+   2
+  ],
+  [
+   "Cartoon",
+   "Fox Club",
+   "#ffe5db",
+   "#803d35",
+   "#e5835b",
+   "fox",
+   3
+  ],
+  [
+   "Cartoon",
+   "Little Planets",
+   "#252743",
+   "#f7e2ff",
+   "#aa8ae6",
+   "planet",
+   0
+  ],
+  [
+   "Cartoon",
+   "Bubble Buddies",
+   "#d9f1f4",
+   "#2b4a81",
+   "#84bfdf",
+   "bubble",
+   1
+  ],
+  [
+   "Cartoon",
+   "Candy Hearts",
+   "#ffdceb",
+   "#8b315d",
+   "#ed7eaa",
+   "heart",
+   2
+  ],
+  [
+   "Cartoon",
+   "Star Pals",
+   "#fff1b6",
+   "#694821",
+   "#e09b56",
+   "star",
+   3
+  ],
+  [
+   "Cartoon",
+   "Sleepy Cloud",
+   "#d9e1ff",
+   "#393b69",
+   "#98a3dd",
+   "cloud",
+   0
+  ],
+  [
+   "Cartoon",
+   "Sticker Party",
+   "#f3e6fc",
+   "#57367c",
+   "#b77cdf",
+   "spark",
+   1
+  ],
+  [
+   "Celebration",
+   "Birthday Balloons",
+   "#ffedd4",
+   "#923c50",
+   "#ed8196",
+   "balloon",
+   0
+  ],
+  [
+   "Celebration",
+   "Champagne Night",
+   "#201e2b",
+   "#f9e2a0",
+   "#d5aa59",
+   "spark",
+   1
+  ],
+  [
+   "Celebration",
+   "Wedding Ribbon",
+   "#f9f0e8",
+   "#775744",
+   "#c59582",
+   "ribbon",
+   2
+  ],
+  [
+   "Celebration",
+   "Disco Confetti",
+   "#382655",
+   "#fff0fd",
+   "#ed8cbe",
+   "diamond",
+   3
+  ],
+  [
+   "Celebration",
+   "Graduation Stars",
+   "#243c66",
+   "#fff0b5",
+   "#d9aa55",
+   "star",
+   0
+  ],
+  [
+   "Celebration",
+   "Party Parcel",
+   "#ffe5ed",
+   "#8e2d52",
+   "#ed8fac",
+   "gift",
+   1
+  ],
+  [
+   "Celebration",
+   "Love Note",
+   "#a14359",
+   "#ffe8e6",
+   "#f892a1",
+   "heart",
+   2
+  ],
+  [
+   "Celebration",
+   "Firework Blues",
+   "#1c3b57",
+   "#e9f5ff",
+   "#6db6db",
+   "spark",
+   3
+  ],
+  [
+   "Celebration",
+   "Bow Tie Party",
+   "#e8e1f1",
+   "#49375d",
+   "#9276ae",
+   "ribbon",
+   0
+  ],
+  [
+   "Celebration",
+   "Confetti Pop",
+   "#fcddac",
+   "#63432b",
+   "#e2745f",
+   "dot",
+   1
+  ],
+  [
+   "Botanical",
+   "Pressed Daisies",
+   "#faf2d9",
+   "#4d5934",
+   "#d39d50",
+   "flower",
+   0
+  ],
+  [
+   "Botanical",
+   "Quiet Fern",
+   "#244738",
+   "#e9f2db",
+   "#8daf8d",
+   "leaf",
+   1
+  ],
+  [
+   "Botanical",
+   "Rosé Garden",
+   "#f9e0e3",
+   "#7c4056",
+   "#d894a3",
+   "flower",
+   2
+  ],
+  [
+   "Botanical",
+   "Olive Branch",
+   "#eceddd",
+   "#4a5731",
+   "#96a472",
+   "leaf",
+   3
+  ],
+  [
+   "Botanical",
+   "Blue Hydrangea",
+   "#e0ebf8",
+   "#354a76",
+   "#899fc8",
+   "blossom",
+   0
+  ],
+  [
+   "Botanical",
+   "Berry Picking",
+   "#f4e3ef",
+   "#68384f",
+   "#be719b",
+   "berry",
+   1
+  ],
+  [
+   "Botanical",
+   "Tropical Shade",
+   "#dcf0e6",
+   "#225952",
+   "#58aa88",
+   "fan",
+   2
+  ],
+  [
+   "Botanical",
+   "Wild Sorrel",
+   "#f0e9cf",
+   "#58603e",
+   "#a99563",
+   "leaf",
+   3
+  ],
+  [
+   "Botanical",
+   "Marigold Field",
+   "#ffdfa6",
+   "#775018",
+   "#d99a35",
+   "flower",
+   0
+  ],
+  [
+   "Botanical",
+   "Night Garden",
+   "#263530",
+   "#f0eada",
+   "#ba9baf",
+   "blossom",
+   1
+  ],
+  [
+   "Valentine",
+   "Rosewater Hearts",
+   "#f8cfdb",
+   "#711b45",
+   "#c84d76",
+   "heart",
+   0
+  ],
+  [
+   "Valentine",
+   "Velvet Valentine",
+   "#532237",
+   "#ffeced",
+   "#c96d87",
+   "ribbon",
+   1
+  ],
+  [
+   "Valentine",
+   "Cherry Crush",
+   "#fbe3d8",
+   "#9b2345",
+   "#e84465",
+   "berry",
+   2
+  ],
+  [
+   "Valentine",
+   "Cupid Clouds",
+   "#e0dcf8",
+   "#55356d",
+   "#b487d0",
+   "cloud",
+   3
+  ],
+  [
+   "Valentine",
+   "Love Letters",
+   "#f8eedb",
+   "#783d53",
+   "#d78b96",
+   "ribbon",
+   0
+  ],
+  [
+   "Valentine",
+   "Candy Valentine",
+   "#ffdfec",
+   "#5d386b",
+   "#ef6cad",
+   "candy",
+   1
+  ],
+  [
+   "Valentine",
+   "Night at the Opera",
+   "#2c203c",
+   "#ffe2bf",
+   "#c28696",
+   "diamond",
+   2
+  ],
+  [
+   "Valentine",
+   "Little Lovebugs",
+   "#ffdca8",
+   "#753350",
+   "#dd7687",
+   "butterfly",
+   3
+  ],
+  [
+   "Valentine",
+   "Petal Promise",
+   "#ebd8de",
+   "#632e53",
+   "#b86582",
+   "blossom",
+   0
+  ],
+  [
+   "Valentine",
+   "Electric Heart",
+   "#4b2c67",
+   "#ffedf8",
+   "#f78bbc",
+   "heart",
+   1
+  ],
+  [
+   "Wedding",
+   "Pearl Veil",
+   "#f8f2e8",
+   "#625341",
+   "#ad8e66",
+   "ribbon",
+   0
+  ],
+  [
+   "Wedding",
+   "Vineyard Vows",
+   "#e0e7d3",
+   "#344c37",
+   "#92a77e",
+   "leaf",
+   1
+  ],
+  [
+   "Wedding",
+   "Midnight Vows",
+   "#1f2840",
+   "#f6e6c1",
+   "#c0a273",
+   "diamond",
+   2
+  ],
+  [
+   "Wedding",
+   "Blush Ceremony",
+   "#f5e1e1",
+   "#764856",
+   "#be8597",
+   "blossom",
+   3
+  ],
+  [
+   "Wedding",
+   "Golden Arch",
+   "#f5e8d2",
+   "#674e39",
+   "#b88a45",
+   "spark",
+   0
+  ],
+  [
+   "Wedding",
+   "Linen & Lace",
+   "#f6eedb",
+   "#615346",
+   "#bd976f",
+   "flower",
+   1
+  ],
+  [
+   "Wedding",
+   "Lilac Vows",
+   "#e9ddf5",
+   "#4b3b63",
+   "#a584ba",
+   "ribbon",
+   2
+  ],
+  [
+   "Wedding",
+   "Citrus Courtyard",
+   "#fde4a9",
+   "#5b4f28",
+   "#d89445",
+   "blossom",
+   3
+  ],
+  [
+   "Wedding",
+   "Juniper Wedding",
+   "#2e5148",
+   "#eff3e3",
+   "#a6bb9a",
+   "leaf",
+   0
+  ],
+  [
+   "Wedding",
+   "Seaside Ceremony",
+   "#e3edf0",
+   "#2e546b",
+   "#84aab7",
+   "wave",
+   1
+  ],
+  [
+   "Halloween",
+   "Pumpkin Patch",
+   "#f6ba81",
+   "#593343",
+   "#c65b42",
+   "pumpkin",
+   0
+  ],
+  [
+   "Halloween",
+   "Ghost Greetings",
+   "#e1d7f7",
+   "#4c336c",
+   "#a989ca",
+   "ghost",
+   1
+  ],
+  [
+   "Halloween",
+   "Moonlit Manor",
+   "#251e39",
+   "#f5deba",
+   "#b690cd",
+   "moon",
+   2
+  ],
+  [
+   "Halloween",
+   "Cauldron Candy",
+   "#3f3159",
+   "#f8e9cc",
+   "#b1ce74",
+   "candy",
+   3
+  ],
+  [
+   "Halloween",
+   "Witching Hour",
+   "#332344",
+   "#f8d4db",
+   "#d27eac",
+   "star",
+   0
+  ],
+  [
+   "Halloween",
+   "Velvet Bats",
+   "#48283c",
+   "#fae2d3",
+   "#d17789",
+   "diamond",
+   1
+  ],
+  [
+   "Halloween",
+   "Midnight Orchard",
+   "#4f3036",
+   "#ffead1",
+   "#ce8258",
+   "berry",
+   2
+  ],
+  [
+   "Halloween",
+   "Pocket Phantoms",
+   "#e9efe0",
+   "#375149",
+   "#8bb6a7",
+   "ghost",
+   3
+  ],
+  [
+   "Halloween",
+   "Waning Moon",
+   "#27394e",
+   "#f1ece2",
+   "#9da7c9",
+   "moon",
+   0
+  ],
+  [
+   "Halloween",
+   "Haunted Harvest",
+   "#f8ddad",
+   "#743f47",
+   "#d38355",
+   "pumpkin",
+   1
+  ],
+  [
+   "Birthday",
+   "Strawberry Cake",
+   "#f9dce3",
+   "#792e55",
+   "#d8759c",
+   "cake",
+   0
+  ],
+  [
+   "Birthday",
+   "Balloon Arcade",
+   "#e4d8ff",
+   "#4b3680",
+   "#9a71d5",
+   "balloon",
+   1
+  ],
+  [
+   "Birthday",
+   "Confetti Parade",
+   "#fae8b8",
+   "#654b38",
+   "#ed9869",
+   "spark",
+   2
+  ],
+  [
+   "Birthday",
+   "Midnight Birthday",
+   "#283858",
+   "#fae8c4",
+   "#a186d2",
+   "cake",
+   3
+  ],
+  [
+   "Birthday",
+   "Ice Cream Wishes",
+   "#d7edea",
+   "#525774",
+   "#83bfba",
+   "candy",
+   0
+  ],
+  [
+   "Birthday",
+   "Party Pop Balloons",
+   "#ffdbcb",
+   "#923d5a",
+   "#eb8395",
+   "balloon",
+   1
+  ],
+  [
+   "Birthday",
+   "Butterfly Birthday",
+   "#efe0f5",
+   "#68415f",
+   "#b988ca",
+   "butterfly",
+   2
+  ],
+  [
+   "Birthday",
+   "Candlelight Party",
+   "#473649",
+   "#fff0ce",
+   "#e4a773",
+   "spark",
+   3
+  ],
+  [
+   "Birthday",
+   "Neon Cake Club",
+   "#39305f",
+   "#ffebad",
+   "#ff9bbf",
+   "cake",
+   0
+  ],
+  [
+   "Birthday",
+   "Birthday Ribbon",
+   "#f7ecd4",
+   "#795943",
+   "#cb9a7c",
+   "ribbon",
+   1
+  ],
+  [
+   "Classic",
+   "Silver Contact",
+   "#f1f0ef",
+   "#292a33",
+   "#8e8b96",
+   "film",
+   0
+  ],
+  [
+   "Classic",
+   "Darkroom No. 7",
+   "#27272c",
+   "#f6eddf",
+   "#a1959b",
+   "film",
+   1
+  ],
+  [
+   "Classic",
+   "Soft Linen",
+   "#f4ede2",
+   "#554738",
+   "#a99681",
+   "dot",
+   2
+  ],
+  [
+   "Classic",
+   "Blue Duotone",
+   "#d8e5fa",
+   "#274873",
+   "#688dcb",
+   "wave",
+   3
+  ],
+  [
+   "Classic",
+   "Polished Onyx",
+   "#27232a",
+   "#f4e8e6",
+   "#ae8f92",
+   "diamond",
+   0
+  ],
+  [
+   "Classic",
+   "Peach Postcard",
+   "#f8ddcc",
+   "#744633",
+   "#bb8067",
+   "wave",
+   1
+  ],
+  [
+   "Classic",
+   "Gallery White",
+   "#fdfaf3",
+   "#33333b",
+   "#b1afb3",
+   "diamond",
+   2
+  ],
+  [
+   "Classic",
+   "Velvet Violet",
+   "#eae0ef",
+   "#50385d",
+   "#a586b0",
+   "spark",
+   3
+  ],
+  [
+   "Classic",
+   "Studio Stripe",
+   "#f3e6fd",
+   "#473655",
+   "#a894ba",
+   "film",
+   0
+  ],
+  [
+   "Classic",
+   "Archival Blue",
+   "#26384a",
+   "#e7edf3",
+   "#85a5bd",
+   "wave",
+   1
+  ],
+  [
+   "Summer",
+   "Peach Cabana",
+   "#ffdbbb",
+   "#713e5b",
+   "#d77083",
+   "wave",
+   0
+  ],
+  [
+   "Summer",
+   "Lemon Picnic",
+   "#fff1b5",
+   "#5d5023",
+   "#ec973a",
+   "blossom",
+   1
+  ],
+  [
+   "Summer",
+   "Sorbet Stand",
+   "#f9d5df",
+   "#732f65",
+   "#c976ab",
+   "candy",
+   2
+  ],
+  [
+   "Space",
+   "Saturn Social",
+   "#29284b",
+   "#fbebc9",
+   "#a491d4",
+   "planet",
+   0
+  ],
+  [
+   "Space",
+   "Moon Post",
+   "#dcdcf3",
+   "#373069",
+   "#9387bd",
+   "moon",
+   1
+  ],
+  [
+   "Space",
+   "Star Observatory",
+   "#19304b",
+   "#feeccc",
+   "#6bb6ce",
+   "star",
+   2
+  ],
+  [
+   "Travel",
+   "Roadside Motel",
+   "#f8dbc1",
+   "#703a54",
+   "#d57b79",
+   "star",
+   0
+  ],
+  [
+   "Travel",
+   "Railway Diary",
+   "#e6dcd0",
+   "#483f40",
+   "#907660",
+   "film",
+   1
+  ],
+  [
+   "Travel",
+   "Island Postmark",
+   "#cdebea",
+   "#214e57",
+   "#58a9ae",
+   "wave",
+   2
+  ],
+  [
+   "Ocean",
+   "Lagoon Light",
+   "#c8e6de",
+   "#2a5863",
+   "#6eadba",
+   "bubble",
+   0
+  ],
+  [
+   "Ocean",
+   "Coral Tide",
+   "#f9d9cb",
+   "#7d4452",
+   "#dc8178",
+   "wave",
+   1
+  ],
+  [
+   "Ocean",
+   "Deep Blue",
+   "#17344f",
+   "#d0eff2",
+   "#519da6",
+   "star",
+   2
+  ],
+  [
+   "Graduation",
+   "Golden Tassels",
+   "#332c52",
+   "#ffedba",
+   "#c8a55a",
+   "ribbon",
+   0
+  ],
+  [
+   "Graduation",
+   "The Next Chapter",
+   "#e7e6d5",
+   "#3d5146",
+   "#a1a273",
+   "film",
+   1
+  ],
+  [
+   "Graduation",
+   "Commencement Night",
+   "#23344a",
+   "#fcdfeb",
+   "#a988a8",
+   "star",
+   2
+  ],
+  [
+   "Eid",
+   "Crescent Courtyard",
+   "#254544",
+   "#fbefd1",
+   "#c6a16e",
+   "moon",
+   0
+  ],
+  [
+   "Eid",
+   "Emerald Lanterns",
+   "#d5eee2",
+   "#245351",
+   "#66a594",
+   "lantern",
+   1
+  ],
+  [
+   "Eid",
+   "A Night of Stars",
+   "#302646",
+   "#fff0cc",
+   "#c599ba",
+   "star",
+   2
+  ],
+  [
+   "Diwali",
+   "Diwali Lights",
+   "#5b2950",
+   "#ffe6ae",
+   "#e28f61",
+   "spark",
+   0
+  ],
+  [
+   "Diwali",
+   "Marigold Night",
+   "#fbe0b5",
+   "#883f55",
+   "#e38b44",
+   "flower",
+   1
+  ],
+  [
+   "Diwali",
+   "Jewel Courtyard",
+   "#503574",
+   "#fbe6c0",
+   "#de86b0",
+   "diamond",
+   2
+  ],
+  [
+   "Arcade",
+   "Bonus Level",
+   "#383068",
+   "#fde2ff",
+   "#e87fc4",
+   "star",
+   0
+  ],
+  [
+   "Arcade",
+   "Token Booth",
+   "#f9e0a1",
+   "#6e3c57",
+   "#d0856b",
+   "coin",
+   1
+  ],
+  [
+   "Arcade",
+   "After Hours Arcade",
+   "#252942",
+   "#bcecde",
+   "#85c9c0",
+   "film",
+   2
+  ],
+  [
+   "Autumn",
+   "Maple Walk",
+   "#efd7ad",
+   "#713a38",
+   "#ba614d",
+   "leaf",
+   0
+  ],
+  [
+   "Autumn",
+   "Cider Weekend",
+   "#693f40",
+   "#ffe2bf",
+   "#e19065",
+   "berry",
+   1
+  ],
+  [
+   "Autumn",
+   "Foggy Orchard",
+   "#dddcc2",
+   "#4b5741",
+   "#a7a370",
+   "blossom",
+   2
+  ],
+  [
+   "Y2K",
+   "Chrome Crush",
+   "#e3e3fa",
+   "#464378",
+   "#9296d8",
+   "heart",
+   0
+  ],
+  [
+   "Y2K",
+   "Bubble Pop",
+   "#f6cfe6",
+   "#713e75",
+   "#e69bbc",
+   "bubble",
+   1
+  ],
+  [
+   "Y2K",
+   "Digital Diary",
+   "#d8e7fa",
+   "#3e507e",
+   "#97a8dc",
+   "spark",
+   2
+  ]
+ ],
+ "themes": {
+  "Lunar New Year": {
+   "ground": "#8b1830",
+   "shadow": "#3d0b21",
+   "signal": "#f2b651",
+   "paper": "#ffe6a0",
+   "editions": [
+    "Imperial Gold",
+    "Red Envelope",
+    "Lantern Night",
+    "Silk Brocade",
+    "Jade Court",
+    "Plum Blossom",
+    "Firecracker",
+    "Porcelain"
+   ]
+  },
+  "Christmas": {
+   "ground": "#174839",
+   "shadow": "#0b2929",
+   "signal": "#e44d48",
+   "paper": "#fff0ce",
+   "editions": [
+    "Gilded Fir",
+    "Peppermint",
+    "Christmas Eve",
+    "Wool Stocking",
+    "Frosted Pine",
+    "Cranberry",
+    "Tinsel",
+    "Winter Ivory"
+   ]
+  },
+  "Cartoon": {
+   "ground": "#f7dfd4",
+   "shadow": "#694861",
+   "signal": "#e776a5",
+   "paper": "#fff2d7",
+   "editions": [
+    "Gold Stars",
+    "Comic Panels",
+    "Saturday TV",
+    "Felt Friends",
+    "Bubble Bath",
+    "Candy Pink",
+    "Playground",
+    "Storybook"
+   ]
+  },
+  "Valentine": {
+   "ground": "#a3244e",
+   "shadow": "#4d1438",
+   "signal": "#f27697",
+   "paper": "#ffe3ec",
+   "editions": [
+    "Gold Letter",
+    "Candy Hearts",
+    "Midnight Rose",
+    "Lace Ribbon",
+    "Blue Valentine",
+    "Rosewater",
+    "Sweet Notes",
+    "Love Letter"
+   ]
+  },
+  "Celebration": {
+   "ground": "#332065",
+   "shadow": "#211944",
+   "signal": "#ffba49",
+   "paper": "#fff1d1",
+   "editions": [
+    "Golden Toast",
+    "Party Checks",
+    "After Dark",
+    "Silk Streamers",
+    "Azure Toast",
+    "Rosé Toast",
+    "Confetti Shower",
+    "Champagne"
+   ]
+  },
+  "Botanical": {
+   "ground": "#d4e6c6",
+   "shadow": "#234a39",
+   "signal": "#63985b",
+   "paper": "#f3f1d5",
+   "editions": [
+    "Gilded Herbarium",
+    "Garden Grid",
+    "Moon Garden",
+    "Pressed Linen",
+    "Rain Garden",
+    "Petal Study",
+    "Wildflower",
+    "Field Notes"
+   ]
+  },
+  "Wedding": {
+   "ground": "#f3e9d8",
+   "shadow": "#403632",
+   "signal": "#af853e",
+   "paper": "#fff7e9",
+   "editions": [
+    "Gold Leaf",
+    "Courtyard Tile",
+    "Evening Vows",
+    "Silk Vows",
+    "Seaside Vows",
+    "Rose Ceremony",
+    "Reception",
+    "Ivory Stationery"
+   ]
+  },
+  "Halloween": {
+   "ground": "#29203d",
+   "shadow": "#171522",
+   "signal": "#ffa044",
+   "paper": "#fddec7",
+   "editions": [
+    "Candle Gold",
+    "Haunted Tiles",
+    "Witching Night",
+    "Cobweb Lace",
+    "Blue Hour",
+    "Velvet Bats",
+    "Trick or Treat",
+    "Ghost Paper"
+   ]
+  },
+  "Birthday": {
+   "ground": "#f9d8a1",
+   "shadow": "#66395e",
+   "signal": "#ec6289",
+   "paper": "#fff3d8",
+   "editions": [
+    "Gold Candles",
+    "Party Table",
+    "Cake After Dark",
+    "Party Ribbon",
+    "Blue Frosting",
+    "Strawberry Icing",
+    "Confetti Cake",
+    "Party Invite"
+   ]
+  },
+  "Classic": {
+   "ground": "#e8dfcf",
+   "shadow": "#2a2a2b",
+   "signal": "#998268",
+   "paper": "#f9f2df",
+   "editions": [
+    "Warm Silver",
+    "Contact Grid",
+    "Black & White",
+    "Archival Linen",
+    "Cyanotype",
+    "Sepia Rose",
+    "Film Grain",
+    "Museum Print"
+   ]
+  },
+  "Summer": {
+   "ground": "#ffdfa0",
+   "shadow": "#513a4b",
+   "signal": "#ed7060",
+   "paper": "#fff5d4",
+   "editions": [
+    "Sunshine",
+    "Beach Towel",
+    "Sunset Cabana",
+    "Canvas Tote",
+    "Pool Blue",
+    "Peach Sorbet",
+    "Beach Party",
+    "Holiday Postcard"
+   ]
+  },
+  "Space": {
+   "ground": "#1b234b",
+   "shadow": "#141530",
+   "signal": "#7da6f5",
+   "paper": "#e9eafc",
+   "editions": [
+    "Solar Gold",
+    "Star Chart",
+    "Deep Space",
+    "Astral Lines",
+    "Neptune",
+    "Rose Nebula",
+    "Meteor Shower",
+    "Observatory Paper"
+   ]
+  },
+  "Travel": {
+   "ground": "#efd7af",
+   "shadow": "#50413f",
+   "signal": "#bf5d50",
+   "paper": "#fff3d4",
+   "editions": [
+    "Brass Ticket",
+    "Station Tiles",
+    "Night Train",
+    "Canvas Passport",
+    "Island Mail",
+    "Desert Motel",
+    "Baggage Tags",
+    "Postcard Stock"
+   ]
+  },
+  "Ocean": {
+   "ground": "#18475e",
+   "shadow": "#0c2c3c",
+   "signal": "#62c7bb",
+   "paper": "#dff7ee",
+   "editions": [
+    "Golden Tide",
+    "Seaglass Mosaic",
+    "Deep Current",
+    "Sea Net",
+    "Lagoon",
+    "Coral Reef",
+    "Sea Foam",
+    "Shell Paper"
+   ]
+  },
+  "Graduation": {
+   "ground": "#292848",
+   "shadow": "#202538",
+   "signal": "#e0b45a",
+   "paper": "#fff2ce",
+   "editions": [
+    "Gold Tassel",
+    "Yearbook Grid",
+    "Evening Ceremony",
+    "Ribbon Seal",
+    "Blue Gown",
+    "Blush Diploma",
+    "Cap Toss",
+    "Diploma Paper"
+   ]
+  },
+  "Eid": {
+   "ground": "#1b5551",
+   "shadow": "#183335",
+   "signal": "#e2b666",
+   "paper": "#fcf0cf",
+   "editions": [
+    "Gold Crescent",
+    "Courtyard Tile",
+    "Moonrise",
+    "Lattice",
+    "Teal Raya",
+    "Rose Lantern",
+    "Celebration Lights",
+    "Ivory Arch"
+   ]
+  },
+  "Diwali": {
+   "ground": "#66264c",
+   "shadow": "#391b4c",
+   "signal": "#ffaf4f",
+   "paper": "#ffe9b8",
+   "editions": [
+    "Gold Diya",
+    "Rangoli Tile",
+    "Night of Lights",
+    "Silk Garland",
+    "Peacock Light",
+    "Pink Marigold",
+    "Sparkler",
+    "Sandalwood"
+   ]
+  },
+  "Arcade": {
+   "ground": "#17162c",
+   "shadow": "#170f2c",
+   "signal": "#6bf3ab",
+   "paper": "#e5ffba",
+   "editions": [
+    "Gold Cartridge",
+    "Pixel Grid",
+    "Midnight Cabinet",
+    "Raster Lines",
+    "Cyan CRT",
+    "Magenta CRT",
+    "Bonus Round",
+    "Game Manual"
+   ]
+  },
+  "Autumn": {
+   "ground": "#edc08a",
+   "shadow": "#623233",
+   "signal": "#d4773c",
+   "paper": "#fff2ce",
+   "editions": [
+    "Amber Maple",
+    "Harvest Check",
+    "Cider Night",
+    "Woven Plaid",
+    "Rainy Orchard",
+    "Crimson Leaf",
+    "Market Day",
+    "Kraft Paper"
+   ]
+  },
+  "Y2K": {
+   "ground": "#d6e3fa",
+   "shadow": "#45366e",
+   "signal": "#8a71da",
+   "paper": "#fef1ff",
+   "editions": [
+    "Gold Disc",
+    "Cyber Grid",
+    "Midnight Browser",
+    "Glitter Gel",
+    "Ice Chrome",
+    "Candy Chrome",
+    "Pop Star",
+    "Sticker Sheet"
+   ]
+  }
+ },
+ "stars": [
+  [
+   "Mickey Mouse",
+   "#eee2c7",
+   "#231d20",
+   "#9c3f35"
+  ],
+  [
+   "Minnie Mouse",
+   "#f4e3e6",
+   "#34222c",
+   "#9e3a56"
+  ],
+  [
+   "Rover (early Pluto)",
+   "#eddcc7",
+   "#30251f",
+   "#91623a"
+  ],
+  [
+   "Clarabelle Cow",
+   "#f2ead3",
+   "#302a29",
+   "#637353"
+  ],
+  [
+   "Horace Horsecollar",
+   "#e6ded0",
+   "#2e201b",
+   "#a75032"
+  ],
+  [
+   "Winnie-the-Pooh",
+   "#f3e6c6",
+   "#46311c",
+   "#907143"
+  ],
+  [
+   "Tigger",
+   "#f7e2b9",
+   "#3c2b26",
+   "#ab522b"
+  ],
+  [
+   "Popeye",
+   "#e1e9e4",
+   "#272e34",
+   "#3d6579"
+  ],
+  [
+   "Olive Oyl",
+   "#e8dfd9",
+   "#382329",
+   "#a54f4d"
+  ],
+  [
+   "Betty Boop (1930)",
+   "#eedde5",
+   "#30222d",
+   "#854a68"
+  ],
+  [
+   "Felix the Cat",
+   "#e6e3d6",
+   "#1c2426",
+   "#58746b"
+  ],
+  [
+   "Oswald the Lucky Rabbit",
+   "#e1e5eb",
+   "#252631",
+   "#56618c"
+  ],
+  [
+   "Tintin (1929)",
+   "#e7e8de",
+   "#222e2a",
+   "#4c6f65"
+  ],
+  [
+   "Koko the Clown",
+   "#f1e4d6",
+   "#2e2631",
+   "#8f4f52"
+  ],
+  [
+   "Bimbo",
+   "#ece4c9",
+   "#292828",
+   "#70633e"
+  ],
+  [
+   "Little Nemo",
+   "#e1e4f4",
+   "#2f304e",
+   "#615893"
+  ]
+ ]
+}

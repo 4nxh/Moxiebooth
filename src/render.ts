@@ -1,0 +1,129 @@
+import { cat } from "./cat";
+import grades from "./grades.json";
+import { filter, decorate } from "./effects";
+export const labels = [
+  "Natural",
+  "Showa film",
+  "Cool Tokyo",
+  "Sakura",
+  "Purikura",
+  "Mono",
+  "VHS",
+  "Cat ears",
+  "Hearts",
+  "Golden Hour",
+  "Neon Tokyo",
+  "Blueprint",
+  "Fisheye",
+  "Twin Mirror",
+  "Pixel Pop",
+  "Light Leak",
+  "First Snow",
+  "Soap Bubbles",
+  ...grades.map((g) =>
+    g.label === "Golden Hour" ? "Golden Hour II" : g.label,
+  ),
+];
+let quality = 1,
+  epoch = 0,
+  frames = 0;
+export const video = document.createElement("video"),
+  demo = new Image();
+export const frame = document.createElement("canvas"),
+  layer = document.createElement("canvas");
+export let live = false;
+export async function start() {
+  demo.src = "/demo.png";
+  await demo.decode();
+  if (location.search.includes("demo")) return;
+  const stream = await navigator.mediaDevices.getUserMedia({
+    video: {
+      width: { ideal: 7680 },
+      height: { ideal: 4320 },
+      frameRate: { ideal: 30 },
+    },
+  });
+  video.srcObject = stream;
+  video.muted = true;
+  video.playsInline = true;
+  await video.play();
+  live = true;
+}
+export function paint(
+  canvas: HTMLCanvasElement,
+  fx: number,
+  zoom: number,
+  mirror: boolean,
+  date: string,
+  full = false,
+  small = false,
+  stripFrame?: HTMLCanvasElement,
+) {
+  const src = live ? video : demo,
+    w = video.videoWidth || demo.naturalWidth,
+    h = video.videoHeight || demo.naturalHeight;
+  const now = performance.now();
+  if (!full && !small) {
+    frames++;
+    if (now - epoch > 1500) {
+      if (now - epoch < 1750 && frames < 36)
+        quality = Math.max(0.5, quality - 0.25);
+      epoch = now;
+      frames = 0;
+    }
+  }
+  const W = full ? w : small ? 320 : 1280,
+    H = full ? h : Math.round((W * h) / w / 2) * 2;
+  for (const c of [canvas, frame, layer]) {
+    if (c.width !== W) c.width = W;
+    if (c.height !== H) c.height = H;
+  }
+  const c = frame.getContext("2d")!;
+  const scale = full || small ? 1 : quality;
+  const filtered = filter(
+    src,
+    Math.round(W * scale),
+    Math.round(H * scale),
+    fx,
+    mirror === live,
+    zoom,
+  );
+  if (filtered) c.drawImage(filtered, 0, 0, W, H);
+  else {
+    c.save();
+    if (mirror === live) {
+      c.translate(W, 0);
+      c.scale(-1, 1);
+    }
+    c.drawImage(
+      src,
+      (w - w / zoom) / 2,
+      (h - h / zoom) / 2,
+      w / zoom,
+      h / zoom,
+      0,
+      0,
+      W,
+      H,
+    );
+    c.restore();
+  }
+  const l = layer.getContext("2d")!;
+  l.clearRect(0, 0, W, H);
+  decorate(l, fx, now);
+  if (fx === 7) cat(l, frame, now);
+  if (stripFrame) {
+    stripFrame.width = W;
+    stripFrame.height = H;
+    const print = stripFrame.getContext("2d")!;
+    print.drawImage(frame, 0, 0);
+    print.drawImage(layer, 0, 0);
+  }
+  l.font = W * 0.035 + "px DotGothic16";
+  l.fillStyle = "#ffb258";
+  l.textAlign = "right";
+  l.fillText(date, W * 0.96, H * 0.94);
+  const out = canvas.getContext("2d")!;
+  out.drawImage(frame, 0, 0);
+  out.drawImage(layer, 0, 0);
+}

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.envcam/
+.venv/
+models/
+gallery/
+public/wasm/
+public/face.task
+public/face.part
+*.log
+__pycache__/
+tests/*.jpg
+tests/*.png
