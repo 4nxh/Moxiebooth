@@ -112,7 +112,7 @@ function Camera() {
           {btn("shutter", "Shutter · Space", "")}
           <svg
             className="brand"
-            viewBox="108 366 1020 510"
+            viewBox="100 360 1035 522"
             role="img"
             aria-label="Moxie Booth"
           >

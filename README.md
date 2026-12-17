@@ -1,4 +1,6 @@
-<h1 align="center">Moxie Booth</h1>
+<h1 align="center">
+  <img src="public/moxie-emblem.png" alt="Moxie Booth — metallic red wordmark" width="300">
+</h1>
 <p align="center"><strong>A little digital camera for everyday memories.</strong></p>
 <p align="center">
   A Japanese retro-inspired photobooth for your browser.<br>
