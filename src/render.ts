@@ -1,6 +1,7 @@
 import { faceState, prepareFaces, projectFaces, resetFaces, trackFaces } from "./faceTracker";
 import { drawLens, lensNames, type LensName } from "./faceLenses";
 import grades from "./grades.json";
+import { VIDEO_FPS } from "./video60";
 import { filter, decorate } from "./effects";
 export const AR_START = 18 + grades.length;
 export const isFaceLens = (fx: number) => fx === 7 || (fx >= AR_START && fx < AR_START + lensNames.length);
@@ -37,6 +38,41 @@ export const video = document.createElement("video"),
 export const frame = document.createElement("canvas"),
   layer = document.createElement("canvas");
 export let live = false;
+let movieSize: { w: number; h: number } | undefined;
+let stillConstraints: MediaTrackConstraints | undefined;
+
+export async function setRecordingMode(enabled: boolean) {
+  const track = (video.srcObject as MediaStream | null)?.getVideoTracks()[0];
+  if (!enabled) {
+    movieSize = undefined;
+    if (track && stillConstraints) {
+      try { await track.applyConstraints(stillConstraints); } catch { /* Keep the usable camera stream. */ }
+    }
+    stillConstraints = undefined;
+    return;
+  }
+  if (track) {
+    stillConstraints = track.getConstraints();
+    const settings = track.getSettings();
+    const portrait = (settings.height || video.videoHeight) > (settings.width || video.videoWidth);
+    try {
+      await track.applyConstraints({ ...stillConstraints,
+        width: { ideal: portrait ? 720 : 1280, max: portrait ? 720 : 1280 },
+        height: { ideal: portrait ? 1280 : 720, max: portrait ? 1280 : 720 },
+        frameRate: { ideal: VIDEO_FPS, max: VIDEO_FPS },
+      });
+    } catch { /* Some cameras cannot change resolution while open. */
+      try { await track.applyConstraints({ ...stillConstraints, frameRate: { ideal: VIDEO_FPS } }); } catch {}
+    }
+  }
+  const settings = track?.getSettings();
+  const w = settings?.width || video.videoWidth || demo.naturalWidth || 1280;
+  const h = settings?.height || video.videoHeight || demo.naturalHeight || 720;
+  const scale = Math.min(1, 1280 / Math.max(w, h), Math.sqrt(921600 / (w * h)));
+  movieSize = { w: Math.max(2, Math.floor(w * scale / 2) * 2), h: Math.max(2, Math.floor(h * scale / 2) * 2) };
+  quality = 1; epoch = 0; frames = 0;
+}
+
 export type CameraFacing = "user" | "environment";
 export let cameraFacing: CameraFacing = "user";
 export const mobileCamera = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
@@ -58,7 +94,7 @@ async function openCamera(facing: CameraFacing, exact: boolean, deviceId?: strin
     video: {
       width: { ideal: 7680 },
       height: { ideal: 4320 },
-      frameRate: { ideal: 30 },
+      frameRate: { ideal: VIDEO_FPS },
       ...(deviceId ? { deviceId: { exact: deviceId } } : mobileCamera || exact
         ? { facingMode: exact ? { exact: facing } : { ideal: facing } } : {}),
     },
@@ -128,14 +164,14 @@ export function paint(
   if (!full && !small) {
     frames++;
     if (now - epoch > 1500) {
-      if (now - epoch < 1750 && frames < 36)
+      if (now - epoch < 1750 && frames < (movieSize ? 72 : 36))
         quality = Math.max(0.5, quality - 0.25);
       epoch = now;
       frames = 0;
     }
   }
-  const W = full ? w : small ? 320 : 1280,
-    H = full ? h : Math.round((W * h) / w / 2) * 2;
+  const W = full ? w : small ? 320 : movieSize?.w ?? 1280,
+    H = full ? h : small ? Math.round((W * h) / w / 2) * 2 : movieSize?.h ?? Math.round((W * h) / w / 2) * 2;
   for (const c of [canvas, frame, layer]) {
     if (c.width !== W) c.width = W;
     if (c.height !== H) c.height = H;
@@ -144,7 +180,7 @@ export function paint(
   const scale = full || small ? 1 : quality;
   const lens = isFaceLens(fx);
   const colorEffect = lens ? 0 : fx;
-  const filtered = filter(
+  const filtered = colorEffect === 0 ? null : filter(
     src,
     Math.round(W * scale),
     Math.round(H * scale),
