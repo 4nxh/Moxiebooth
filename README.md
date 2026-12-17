@@ -182,12 +182,22 @@ Do not run the Python setup or `npm start` as the Vercel build command. Hosted d
 | Playback and downloads | Yes | Yes |
 | Persistent gallery | IndexedDB | Local files, with browser fallback |
 | Real-ESRGAN / GFPGAN | No | Yes |
-| Local-network QR sharing | No | Yes |
+| QR sharing | Yes, after Redis setup (HTTPS) | Yes (trusted local Wi-Fi) |
 | Face-tracked cat effect | Requires model/WASM assets | Yes, after setup |
+
+## Hosted QR sharing (Vercel)
+
+Connect an **Upstash Redis** database from the Vercel Marketplace to the Moxie Booth project. Select the free plan if it suits your usage. The integration supplies `KV_REST_API_URL` and `KV_REST_API_TOKEN`; manual configuration can instead use `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`. Enable them for the intended deployment environment and redeploy. Never expose the token with a VITE_ prefix or commit it to GitHub.
+
+Open playback → Save / QR → QR · Share encrypted copy. Scan from any internet-connected phone, then download the image. The selected photo is encrypted in the browser with AES-GCM; the decryption key remains in the QR URL fragment and is not sent to the storage API. The encrypted record expires automatically after five minutes. Close link attempts immediate revocation. Already downloaded copies cannot be revoked. Images above 2.5 MB are reduced to a smaller JPEG for sharing only; the original download is unchanged. Sharing is rate-limited and subject to provider quotas. For a public deployment, configure additional Vercel firewall rate limits if available.
+
+The original trusted Wi-Fi QR feature still works in full local mode. Hosted QR requires HTTPS and the temporary Redis service; ordinary capture and downloads do not.
+
+Run `node --test tests/qr-hosted.mjs` for the API lifecycle test (mocked Redis).
 
 ## Privacy and storage
 
-Hosted captures are stored in the current browser on the current device. They are not uploaded to GitHub, Vercel or a cloud photo service by the application. Different browsers, preview URLs and production domains have separate galleries.
+Hosted captures are stored in the current browser on the current device. Nothing is uploaded automatically. Only when you explicitly choose hosted QR sharing is an encrypted copy of the selected image uploaded to temporary storage. Different browsers, preview URLs and production domains have separate galleries.
 
 Browser storage can be cleared or evicted. The media-storage improvement branch adds temporary capture recovery when persistent storage is unavailable. In that case, download the capture before closing or refreshing. Download important captures regardless of storage mode.
 
