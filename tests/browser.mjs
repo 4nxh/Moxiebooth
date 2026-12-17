@@ -83,6 +83,38 @@ try {
   });
   await p.waitForSelector("header", { timeout: 15000 });
 
+  // Held zoom advances at a constant rate, stops on release, and clamps at 1×/5×.
+  const readZoom = async () => parseFloat(await p.locator("#zoom-readout").textContent());
+  await p.locator("#zoom-readout").waitFor();
+  assert.equal(await readZoom(), 1);
+  const tele = await p.locator(".rocker .tele").boundingBox();
+  assert.ok(tele);
+  await p.mouse.move(tele.x + tele.width / 2, tele.y + tele.height / 2);
+  await p.mouse.down();
+  await p.waitForFunction(() => parseFloat(document.querySelector("#zoom-readout").textContent) >= 2);
+  assert.ok(await readZoom() < 5);
+  await p.waitForFunction(() => document.querySelector("#zoom-readout").textContent === "5.0×", null, { timeout: 6000 });
+  await p.mouse.up();
+  await p.keyboard.down("-");
+  await p.waitForFunction(() => parseFloat(document.querySelector("#zoom-readout").textContent) <= 4);
+  await p.keyboard.up("-");
+  const stopped = await readZoom();
+  await p.waitForTimeout(350);
+  assert.equal(await readZoom(), stopped);
+  await p.keyboard.down("-");
+  await p.waitForFunction(() => document.querySelector("#zoom-readout").textContent === "1.0×", null, { timeout: 6000 });
+  await p.keyboard.up("-");
+  await p.keyboard.down("=");
+  await p.waitForFunction(() => parseFloat(document.querySelector("#zoom-readout").textContent) >= 1.5);
+  await p.evaluate(() => window.dispatchEvent(new Event("blur")));
+  const blurred = await readZoom();
+  await p.waitForTimeout(350);
+  assert.equal(await readZoom(), blurred);
+  await p.keyboard.up("=");
+  await p.keyboard.down("-");
+  await p.waitForFunction(() => document.querySelector("#zoom-readout").textContent === "1.0×", null, { timeout: 6000 });
+  await p.keyboard.up("-");
+
   await p.keyboard.press("Space");
   await p.waitForSelector("#hud img[src^='blob:']", { timeout: 15000 });
   assert.equal((await stored()).length, 1);
