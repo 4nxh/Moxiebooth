@@ -1,4 +1,5 @@
-import { paint, labels, start, frame, layer, live, video, switchCamera, cameraFacing, mobileCamera, demoMode, type CameraFacing, AR_START, isFaceLens, prepareFaces } from "./render";
+import { VIDEO_FPS, lockVideo60 } from "./video60";
+import { paint, labels, start, frame, layer, live, video, switchCamera, cameraFacing, mobileCamera, demoMode, type CameraFacing, AR_START, isFaceLens, prepareFaces, setRecordingMode } from "./render";
 import gift from "../config.json";
 import { tone, setSound } from "./main";
 import { paperNames, renderStrip } from "./strips";
@@ -531,6 +532,7 @@ function change(next: string) {
 }
 let recorder: MediaRecorder | undefined,
   started = 0;
+let encodingVideo = false;
 async function record() {
   if (recorder) {
     busy = true;
@@ -543,70 +545,79 @@ async function record() {
   syncFlip();
   let feed: MediaStream | undefined;
   try {
-    feed = view().captureStream(30);
+    await setRecordingMode(true);
+    paint(view(), fx, zoom, options[4], stamp());
+    feed = view().captureStream(VIDEO_FPS);
     const stream = feed;
     try {
       const mic = await navigator.mediaDevices.getUserMedia({ audio: true });
-      feed.addTrack(mic.getAudioTracks()[0]);
+      const audio = mic.getAudioTracks()[0];
+      if (audio) stream.addTrack(audio);
     } catch {
       message("Mic unavailable · Recording silent video", 4000);
     }
-    const formats = feed.getAudioTracks().length
-      ? [
-          "video/mp4;codecs=avc1.42001E,mp4a.40.2",
-          "video/mp4",
-          "video/webm;codecs=vp8,opus",
-          "video/webm",
-        ]
-      : ["video/mp4", "video/webm"];
-    const mimeType = formats.find((m) => MediaRecorder.isTypeSupported(m));
-    const r = new MediaRecorder(feed, mimeType ? { mimeType } : {});
+    const formats = stream.getAudioTracks().length
+      ? ["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4", "video/webm;codecs=vp8,opus", "video/webm"]
+      : ["video/mp4", "video/webm;codecs=vp8", "video/webm"];
+    const mimeType = formats.find(m => MediaRecorder.isTypeSupported(m));
+    const r = new MediaRecorder(stream, {
+      ...(mimeType ? { mimeType } : {}),
+      videoBitsPerSecond: 6_000_000,
+      audioBitsPerSecond: 128_000,
+    });
     const chunks: Blob[] = [];
-    r.ondataavailable = (e) => {
-      if (e.data.size) chunks.push(e.data);
-    };
+    r.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
     r.onstop = async () => {
       $("lamp").className = "";
-      stream.getTracks().forEach((t) => t.stop());
+      stream.getTracks().forEach(t => t.stop());
       recorder = undefined;
-      $("rec").textContent = "";
+      encodingVideo = true;
+      busy = true;
+      syncFlip();
+      let locked = false;
       try {
-        if (!chunks.length) throw Error();
-        const blob = new Blob(chunks, {
-          type: chunks[0].type || r.mimeType || mimeType || "video/webm",
-        });
+        if (!chunks.length) throw Error("Empty recording");
+        const original = new Blob(chunks, { type: chunks[0].type || r.mimeType || mimeType || "video/webm" });
+        let blob = original;
+        $("rec").textContent = "60 FPS · SAVING";
+        try {
+          let shown = -1;
+          blob = await lockVideo60(original, percent => {
+            if (percent !== shown) { shown = percent; $("rec").textContent = "60 FPS · " + percent + "%"; }
+          });
+          locked = true;
+        } catch (error) {
+          console.warn("CFR unavailable; preserving original recording", error);
+        }
         const data = new FormData();
         data.append("original", blob);
-        shots.unshift(
-          await saveCapture(
-            "/api/video",
-            data,
-            blob,
-            blob.type.includes("mp4") ? "mp4" : "webm",
-          ),
-        );
+        shots.unshift(await saveCapture("/api/video", data, blob, blob.type.includes("mp4") ? "mp4" : "webm"));
         index = 0;
         change("play");
+        message(locked ? "Saved · 60 FPS" : "Saved original · 60 FPS export unavailable on this browser", 6000);
       } catch (error) {
         console.error("Video save failed", error);
         message("Video save failed");
       } finally {
+        await setRecordingMode(false);
+        encodingVideo = false;
+        $("rec").textContent = "";
         busy = false;
         syncFlip();
       }
     };
-    r.onerror = (event) => {
+    r.onerror = event => {
       console.error("Recording error", event);
       message("Recording interrupted · Trying to save captured video", 8000);
     };
     r.start(1000);
-    view().getContext("2d")!.drawImage(view(), 0, 0);
     started = performance.now();
     recorder = r;
     syncFlip();
     $("lamp").className = "recording";
   } catch {
-    feed?.getTracks().forEach((t) => t.stop());
+    feed?.getTracks().forEach(t => t.stop());
+    await setRecordingMode(false);
     message("Recording unavailable");
   } finally {
     busy = false;
@@ -617,10 +628,10 @@ let last = 0;
 function loop(t: number) {
   requestAnimationFrame(loop);
   const zoomMoved = advanceZoom(t);
-  if (switchingCamera) return;
+  if (switchingCamera || encodingVideo) return;
   if (recorder)
     $("rec").textContent =
-      "● REC " + new Date(Math.max(0, t - started)).toISOString().slice(14, 19);
+      "● REC 60 " + new Date(Math.max(0, t - started)).toISOString().slice(14, 19);
   if (ready && mode === "effects" && t - last > 88) {
     last = t;
     $("hud")
@@ -629,7 +640,8 @@ function loop(t: number) {
         paint(canvas, effectBase() + i, zoom, options[4], "", false, true),
       );
   }
-  if (!ready || (!zoomMoved && t - last < 31) || !["live", "menu"].includes(mode)) return;
+  const renderInterval = recorder ? 1000 / VIDEO_FPS - 1.5 : 31;
+  if (!ready || (!zoomMoved && t - last < renderInterval) || !["live", "menu"].includes(mode)) return;
   last = t;
   paint(view(), fx, zoom, options[4], stamp());
 }

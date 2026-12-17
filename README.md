@@ -39,7 +39,7 @@ Moxie Booth can run entirely in the browser for everyday capture and playback. A
 | Capture | Create | Keep |
 | :--- | :--- | :--- |
 | Full-resolution filtered photographs | 63 live effects, including 10 face lenses | Private IndexedDB gallery on hosted sites |
-| MP4 or WebM recording, depending on browser support | Vintage film, grain, light leaks and playful overlays | JPEG, PNG and native video downloads |
+| 60 FPS CFR video export (supported encoders); MP4 or WebM | Vintage film, grain, light leaks and playful overlays | JPEG, PNG and native video downloads |
 | Microphone audio, with silent-video fallback | 1,266 frame variants and multi-pose layouts | Playback, browsing, zoom and deletion |
 | Self-timer, mirror, mobile front/rear switch, smooth hold-to-zoom (1–5×) and date stamp | Custom paper colors and strip captions | Optional local AI enhancement and QR sharing |
 
@@ -166,7 +166,7 @@ flowchart TD
 | Optional restoration | Real-ESRGAN, GFPGAN, Spandrel, PyTorch |
 | Browser integration tests | Playwright |
 
-The camera requests the best available source dimensions for stills and targets a 1280-pixel-wide, 30 fps live view. Actual resolution and performance depend on the device. On the local backend, the original is saved before asynchronous enhancement; a failed enhancement leaves the original available.
+The camera requests high-resolution stills and a 60 FPS-capable input. Recording temporarily requests a lower-resolution camera stream (up to 1280 × 720 or 720 × 1280) and renders at up to 60 FPS. At save time, Mediabunny normalizes video to constant 60 FPS and verifies encoded frame timestamps, preserving microphone audio when present. Browsers without compatible encoders save the original recording with an explicit notice instead of silently claiming 60 FPS. Repeated frames fill missed time slots; they cannot recover motion that a slow camera or device did not capture. Export may take longer than before, especially on mobile. Actual resolution and performance depend on the device. On the local backend, the original is saved before asynchronous enhancement; a failed enhancement leaves the original available.
 
 ## Deploy on Vercel
 

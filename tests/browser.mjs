@@ -159,7 +159,7 @@ try {
   await p.waitForSelector("#rec:not(:empty)", { timeout: 10000 });
   await p.waitForTimeout(1800);
   await p.keyboard.press("Space");
-  await p.waitForSelector("#hud video[src^='blob:']", { timeout: 15000 });
+  await p.waitForSelector("#hud video[src^='blob:']", { timeout: 120000 });
   assert.equal((await stored()).length, 2);
   const [videoDownload] = await Promise.all([
     p.waitForEvent("download"), p.locator("#hud .download").click(),
