@@ -472,9 +472,9 @@ function hud() {
             ? "動画 MOVIE"
             : options[1]
               ? shotCount() + " SHOT"
-              : "写真 PHOTO") +
+              : "PHOTO") +
           " " +
-          (live ? "" : " DEMO") +
+          (!live && (movie || options[1]) ? "DEMO" : "") +
           "<span>" +
           String(shots.length).padStart(4, "0") +
           '　<span class="battery"></span></span></header>'
