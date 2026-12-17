@@ -8,6 +8,8 @@ type StoredShot = Shot & {
 const DB_NAME = "moxiebooth";
 const DB_VERSION = 1;
 const urls = new Map<string, string>();
+// Last-resort in-memory gallery if IndexedDB is blocked or full.
+const temporary = new Map<string, StoredShot>();
 let dbPromise: Promise<IDBDatabase> | undefined;
 let sequence = 0;
 
@@ -62,18 +64,23 @@ function remember(shot: StoredShot): Shot {
     state: "ready",
     frames: shot.frames || null,
     created: shot.created,
+    temporary: shot.temporary,
   };
 }
 
 export async function listBrowserShots(): Promise<Shot[]> {
-  const db = await openDb();
-  const transaction = db.transaction("shots", "readonly");
-  const stored = await requestResult(
-    transaction.objectStore("shots").getAll() as IDBRequest<StoredShot[]>,
-  );
-  return stored
-    .sort((a, b) => b.created - a.created)
-    .map((shot) => remember(shot));
+  let stored: StoredShot[] = [];
+  try {
+    const db = await openDb();
+    const transaction = db.transaction("shots", "readonly");
+    stored = await requestResult(
+      transaction.objectStore("shots").getAll() as IDBRequest<StoredShot[]>,
+    );
+  } catch (error) {
+    console.warn("Persistent gallery unavailable", error);
+    if (!temporary.size) throw error;
+  }
+  return [...stored, ...temporary.values()].sort((a, b) => b.created - a.created).map(remember);
 }
 
 export async function saveBrowserShot(
@@ -83,7 +90,9 @@ export async function saveBrowserShot(
   countPhoto = false,
 ): Promise<Shot & { count?: number }> {
   const created = Date.now();
-  const id = `local-${created}-${String(sequence++).padStart(3, "0")}.${extension}`;
+  if (!blob.size) throw Error("Empty capture");
+  const unique = crypto.randomUUID?.() || `${Math.random().toString(36).slice(2)}-${sequence++}`;
+  const id = `local-${created}-${unique}.${extension}`;
   const shot: StoredShot = {
     id,
     enhanced: null,
@@ -92,32 +101,44 @@ export async function saveBrowserShot(
     blob,
     created,
   };
-  const db = await openDb();
-  const transaction = db.transaction(["shots", "meta"], "readwrite");
-  const done = transactionDone(transaction);
-  transaction.objectStore("shots").put(shot);
   let count: number | undefined;
-  if (countPhoto) {
-    const meta = transaction.objectStore("meta");
-    const current = await requestResult(
-      meta.get("photoCount") as IDBRequest<
-        { key: string; value: number } | undefined
-      >,
-    );
-    count = (current?.value || 0) + 1;
-    meta.put({ key: "photoCount", value: count });
+  try {
+    const db = await openDb();
+    const transaction = db.transaction(["shots", "meta"], "readwrite");
+    const done = transactionDone(transaction);
+    const update = new Promise<void>((resolve, reject) => {
+      transaction.objectStore("shots").put(shot);
+      if (!countPhoto) { resolve(); return; }
+      const meta = transaction.objectStore("meta");
+      const request = meta.get("photoCount");
+      request.onsuccess = () => {
+        try {
+          count = (request.result?.value || 0) + 1;
+          meta.put({ key: "photoCount", value: count });
+          resolve();
+        } catch (error) { reject(error); transaction.abort(); }
+      };
+      request.onerror = () => reject(request.error);
+    });
+    await Promise.all([done, update]);
+  } catch (error) {
+    console.warn("Capture retained temporarily; persistent storage failed", error);
+    shot.temporary = true;
+    temporary.set(id, shot);
+    return remember(shot);
   }
-  await done;
   void navigator.storage?.persist?.().catch(() => false);
   return { ...remember(shot), count };
 }
 
 export async function deleteBrowserShot(id: string) {
-  const db = await openDb();
-  const transaction = db.transaction("shots", "readwrite");
-  const done = transactionDone(transaction);
-  transaction.objectStore("shots").delete(id);
-  await done;
+  if (!temporary.delete(id)) {
+    const db = await openDb();
+    const transaction = db.transaction("shots", "readwrite");
+    const done = transactionDone(transaction);
+    transaction.objectStore("shots").delete(id);
+    await done;
+  }
   const url = urls.get(id);
   if (url) URL.revokeObjectURL(url);
   urls.delete(id);
