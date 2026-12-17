@@ -161,7 +161,7 @@ The camera requests the best available source dimensions for stills and targets 
 
 ## Deploy on Vercel
 
-Import the repository into Vercel and select the **Vite** framework preset. The included [vercel.json](vercel.json) defines the static build configuration.
+Import the repository into Vercel and select the **Vite** framework preset. Use the following static build settings. The media-storage improvement branch also includes a matching `vercel.json`.
 
 | Setting | Value |
 | --- | --- |
@@ -170,7 +170,7 @@ Import the repository into Vercel and select the **Vite** framework preset. The 
 | Output directory | `dist` |
 | Framework | Vite |
 
-Do not run the Python setup or `npm start` as the Vercel build command. On a hosted domain the app uses browser storage directly and does not send captures to a remote API.
+Do not run the Python setup or `npm start` as the Vercel build command. Hosted deployments use browser storage when the local Python service is unavailable. The media-storage improvement branch makes this browser-only mode explicit and bypasses local API calls entirely.
 
 ### Hosted vs. local
 
@@ -187,7 +187,7 @@ Do not run the Python setup or `npm start` as the Vercel build command. On a hos
 
 Hosted captures are stored in the current browser on the current device. They are not uploaded to GitHub, Vercel or a cloud photo service by the application. Different browsers, preview URLs and production domains have separate galleries.
 
-Browser storage can be cleared or evicted. If persistent storage is unavailable, the application retains the capture in the current tab and marks it as temporary; download it before closing or refreshing. Download important captures regardless of storage mode.
+Browser storage can be cleared or evicted. The media-storage improvement branch adds temporary capture recovery when persistent storage is unavailable. In that case, download the capture before closing or refreshing. Download important captures regardless of storage mode.
 
 Full local mode stores files in `gallery/` by default. QR sharing temporarily exposes only the selected image through a separate local-network server over unencrypted HTTP. Use it only on a trusted network; close the link when finished. Links expire after five minutes.
 
@@ -195,7 +195,7 @@ Full local mode stores files in `gallery/` by default. QR sharing temporarily ex
 
 ```bash
 npm run build        # Type-check and build the production frontend
-npm run test:browser # Hosted-mode photo/video persistence and export tests
+node tests/browser.mjs # Hosted-mode photo/video persistence and export tests
 ```
 
 The browser test requires a built `dist/` directory and Edge, or a Chromium binary selected via `CHROME_PATH`.
@@ -230,7 +230,7 @@ Moxiebooth/
 ├── server.py            # Optional local API
 ├── enhance.py           # Optional restoration pipeline
 ├── sharing.py           # Temporary local QR sharing
-└── vercel.json          # Static deployment configuration
+└── package.json         # Build and development scripts
 ```
 
 </details>
