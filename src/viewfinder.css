@@ -459,3 +459,28 @@ main {
     right: 22%;
   }
 }
+
+
+/* Mobile-only camera selector, positioned in the metal body above the LCD. */
+.body > .flip-camera {
+  left: 22%;
+  top: 2%;
+  width: max(44px, 8.5%);
+  height: max(36px, 8%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font-size: max(8px, 0.95cqw);
+  line-height: 1;
+  letter-spacing: .025em;
+  touch-action: manipulation;
+  z-index: 2;
+}
+.flip-camera svg { width: max(17px, 2.1cqw); height: max(17px, 2.1cqw); }
+.flip-camera[aria-pressed="true"] { color: #a32212; }
+.body > .flip-camera:disabled { opacity: .55; cursor: not-allowed; }
+@media (orientation: portrait) {
+  .body > .flip-camera { left: 48%; top: 2.6%; height: max(40px, 6.5%); }
+}
