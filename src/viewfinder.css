@@ -515,3 +515,30 @@ main {
   pointer-events: none;
 }
 #lens-status:empty { display: none; }
+
+/* MB–01 power-on animation. The physical camera body stays still. */
+#boot-screen { z-index: 5; pointer-events: none; background: #050606; }
+#boot-screen[hidden] { display: none; }
+#boot-screen[data-phase="power"] {
+  background: #050606;
+  animation: lcd-power-on .26s ease-out both;
+}
+#boot-screen[data-phase="logo"] {
+  background: transparent;
+  animation: lcd-logo-on .26s ease-out both;
+}
+#boot-screen[data-phase="dissolve"] { background: transparent; image-rendering: pixelated; }
+@keyframes lcd-power-on {
+  0% { background: #050606; }
+  42% { background: #333b37; }
+  58% { background: #687a70; }
+  100% { background: #d4cec3; }
+}
+@keyframes lcd-logo-on {
+  from { filter: brightness(1.35); opacity: .65; }
+  to { filter: brightness(1); opacity: 1; }
+}
+#lamp.booting::after { color: #97e5a1; opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  #boot-screen { animation: none !important; }
+}
