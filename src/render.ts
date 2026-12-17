@@ -1,6 +1,10 @@
-import { cat } from "./cat";
+import { faceState, prepareFaces, projectFaces, resetFaces, trackFaces } from "./faceTracker";
+import { drawLens, lensNames, type LensName } from "./faceLenses";
 import grades from "./grades.json";
 import { filter, decorate } from "./effects";
+export const AR_START = 18 + grades.length;
+export const isFaceLens = (fx: number) => fx === 7 || (fx >= AR_START && fx < AR_START + lensNames.length);
+export { prepareFaces };
 export const labels = [
   "Natural",
   "Showa film",
@@ -23,6 +27,7 @@ export const labels = [
   ...grades.map((g) =>
     g.label === "Golden Hour" ? "Golden Hour II" : g.label,
   ),
+  ...lensNames,
 ];
 let quality = 1,
   epoch = 0,
@@ -39,6 +44,7 @@ export const mobileCamera = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.us
 export const demoMode = new URLSearchParams(location.search).has("demo");
 
 function stopCamera() {
+  resetFaces();
   live = false;
   video.pause();
   const old = video.srcObject as MediaStream | null;
@@ -136,11 +142,13 @@ export function paint(
   }
   const c = frame.getContext("2d")!;
   const scale = full || small ? 1 : quality;
+  const lens = isFaceLens(fx);
+  const colorEffect = lens ? 0 : fx;
   const filtered = filter(
     src,
     Math.round(W * scale),
     Math.round(H * scale),
-    fx,
+    colorEffect,
     mirror === live,
     zoom,
   );
@@ -166,8 +174,26 @@ export function paint(
   }
   const l = layer.getContext("2d")!;
   l.clearRect(0, 0, W, H);
-  decorate(l, fx, now);
-  if (fx === 7) cat(l, frame, now);
+  decorate(l, colorEffect, now);
+  if (lens) {
+    const tracked = trackFaces(src, now, full);
+    const points = projectFaces(tracked, W, H, zoom, mirror === live);
+    const name: LensName = fx === 7 ? "Cat ears" : lensNames[fx - AR_START];
+    drawLens(c, l, points, name, now);
+    if (canvas.id === "view") {
+      const state = faceState();
+      canvas.dataset.lensState = state;
+      canvas.dataset.faceCount = String(points.length);
+      const status = document.getElementById("lens-status");
+      const text = state === "error" ? "Lens unavailable · Try reloading" :
+        state !== "ready" ? "Loading face lenses…" :
+        points.length ? "" : "Position your face in the frame";
+      if (status && status.textContent !== text) status.textContent = text;
+    }
+  } else if (canvas.id === "view") {
+    delete canvas.dataset.lensState;
+    delete canvas.dataset.faceCount;
+  }
   if (stripFrame) {
     stripFrame.width = W;
     stripFrame.height = H;

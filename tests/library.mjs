@@ -26,7 +26,7 @@ try {
   await p.waitForSelector("footer");
   await key("b");
   const names = [];
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 7; i++) {
     await wait(600);
     names.push(...(await p.locator(".grid button span").allTextContents()));
     assert(
@@ -46,9 +46,10 @@ try {
     await key("=");
   }
   assert.deepEqual(
-    names.slice(18),
+    names.slice(18, 54),
     grades.map((x) => (x.label === "Golden Hour" ? "Golden Hour II" : x.label)),
   );
+  assert.deepEqual(names.slice(54), ["Puppy", "Bunny", "Coquette", "Sakura crown", "Retro shades", "Soft beauty", "Alien eyes", "Kiss marks", "Kawaii stars"]);
   await key("=");
   await key("=");
   await key("=");
@@ -86,7 +87,7 @@ try {
   await shot("pair");
   assert.equal(errors.length, 0);
   console.log(
-    "54 filters, 1266 frame options, 10 layouts, two-shot print passed",
+    "63 filters, 1266 frame options, 10 layouts, two-shot print passed",
   );
 } finally {
   await b.close();

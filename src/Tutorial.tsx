@@ -14,7 +14,7 @@ const steps = [
   {
     target: ".bs, .dial",
     title: "Try a live effect",
-    text: "Left and right cycle 54 effects. Press BS to preview nine at once, W or T to change pages, and SET to choose.",
+    text: "Left and right cycle 63 effects. Press BS to preview nine at once, W or T to change pages, and SET to choose. Tap AR LENSES for face-tracked masks.",
   },
   {
     target: ".menu, .dial",
