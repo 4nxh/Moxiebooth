@@ -9,6 +9,7 @@ let libraryKey: ((k: string) => void) | undefined;
 const shotCount = () =>
   printChoice ? layouts[printChoice.layout].slotCount : 4;
 function browseLibrary() {
+  cancelZoom();
   mode = "library";
   message("");
   $("effect-name").textContent = "";
@@ -266,6 +267,7 @@ function syncFlip() {
 export async function flipCamera() {
   if (!mobileCamera || demoMode || !ready || busy || recorder || focus || mode !== "live") return;
   mirrorPreferences[cameraFacing] = options[4];
+  cancelZoom();
   switchingCamera = true;
   busy = true;
   syncFlip();
@@ -284,6 +286,37 @@ export async function flipCamera() {
     hud();
   }
 }
+// Use elapsed time, not key repeats or frame counts, for constant-speed zoom.
+const MAX_ZOOM = 5;
+const ZOOM_PER_SECOND = 1.25;
+const TAP_ZOOM = 0.1;
+type ZoomKey = "wide" | "tele";
+let zoomHold: { key: ZoomKey; start: number; initial: number } | undefined;
+const canZoom = () => ready && mode === "live" && !busy && !focus && !switchingCamera && !document.hidden;
+const isZoomKey = (key: string): key is ZoomKey => key === "wide" || key === "tele";
+export function cancelZoom(key?: string) {
+  if (!key || zoomHold?.key === key) zoomHold = undefined;
+}
+function applyZoom(value: number) {
+  const next = Math.max(1, Math.min(MAX_ZOOM, value));
+  if (next === zoom) return false;
+  zoom = next;
+  const readout = document.getElementById("zoom-readout");
+  const label = zoom.toFixed(1) + "×";
+  if (readout && readout.textContent !== label) readout.textContent = label;
+  return true;
+}
+function advanceZoom(now: number, release = false) {
+  const hold = zoomHold;
+  if (!hold) return false;
+  if (!canZoom()) { cancelZoom(); return false; }
+  const elapsed = Math.max(0, (now - hold.start) / 1000);
+  const distance = Math.max(release ? TAP_ZOOM : 0, elapsed * ZOOM_PER_SECOND);
+  const changed = applyZoom(hold.initial + (hold.key === "tele" ? 1 : -1) * distance);
+  if (release || zoom === MAX_ZOOM || zoom === 1 && hold.key === "wide") cancelZoom();
+  return changed;
+}
+
 function hud() {
   syncFlip();
   const el = $("hud"),
@@ -439,9 +472,9 @@ function hud() {
       (disp === 0
         ? "<footer>" +
           labels[fx] +
-          "　" +
+          '　<span id="zoom-readout">' +
           zoom.toFixed(1) +
-          '× <button class="strip-link" title="Choose a photo strip · S">' +
+          '×</span> <button class="strip-link" title="Choose a photo strip · S">' +
           (movie
             ? ""
             : options[1]
@@ -466,6 +499,7 @@ function hud() {
   }
 }
 function change(next: string) {
+  cancelZoom();
   $("effect-name").textContent = "";
   if (next === "papers") message("");
   mode = next;
@@ -554,6 +588,7 @@ async function record() {
 let last = 0;
 function loop(t: number) {
   requestAnimationFrame(loop);
+  const zoomMoved = advanceZoom(t);
   if (switchingCamera) return;
   if (recorder)
     $("rec").textContent =
@@ -566,7 +601,7 @@ function loop(t: number) {
         paint(canvas, effectBase() + i, zoom, options[4], "", false, true),
       );
   }
-  if (!ready || t - last < 31 || !["live", "menu"].includes(mode)) return;
+  if (!ready || (!zoomMoved && t - last < 31) || !["live", "menu"].includes(mode)) return;
   last = t;
   paint(view(), fx, zoom, options[4], stamp());
 }
@@ -756,6 +791,10 @@ function lockFocus(enabled: boolean) {
       .catch(() => {});
 }
 export function action(k: string, down: boolean) {
+  if (isZoomKey(k) && !down && zoomHold?.key === k) {
+    advanceZoom(performance.now(), true);
+    return;
+  }
   if (saveKey) {
     if (down) saveKey(k);
     return;
@@ -769,6 +808,14 @@ export function action(k: string, down: boolean) {
     return;
   }
   if (!ready || busy) return;
+  if (isZoomKey(k) && mode === "live") {
+    if (down && canZoom() && zoomHold?.key !== k) {
+      advanceZoom(performance.now());
+      zoomHold = { key: k, start: performance.now(), initial: zoom };
+    }
+    return;
+  }
+  if (down) cancelZoom();
   if (mode === "play" && k === "save" && down) {
     openSave();
     return;
@@ -946,8 +993,6 @@ export function action(k: string, down: boolean) {
   } else {
     if (k === "flash") flash = !flash;
     if (k === "disp") disp = (disp + 1) % 3;
-    if (k === "wide" || k === "tele")
-      zoom = Math.max(1, Math.min(4, zoom + 0.25 * dir));
     if (k === "left" || k === "right") {
       selectEffect(fx + dir);
       return;

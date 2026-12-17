@@ -41,7 +41,7 @@ Moxie Booth can run entirely in the browser for everyday capture and playback. A
 | Full-resolution filtered photographs | 54 live effects and color grades | Private IndexedDB gallery on hosted sites |
 | MP4 or WebM recording, depending on browser support | Vintage film, grain, light leaks and playful overlays | JPEG, PNG and native video downloads |
 | Microphone audio, with silent-video fallback | 1,266 frame variants and multi-pose layouts | Playback, browsing, zoom and deletion |
-| Self-timer, mirror, mobile front/rear switch, digital zoom and date stamp | Custom paper colors and strip captions | Optional local AI enhancement and QR sharing |
+| Self-timer, mirror, mobile front/rear switch, smooth hold-to-zoom (1–5×) and date stamp | Custom paper colors and strip captions | Optional local AI enhancement and QR sharing |
 
 ### Inside the booth
 

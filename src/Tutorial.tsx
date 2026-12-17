@@ -9,7 +9,7 @@ const steps = [
   {
     target: ".rocker, .flash, .disp",
     title: "Frame your shot",
-    text: "Press T to zoom in or W to zoom out. The lightning bolt toggles flash. On phones, tap FRONT / REAR above the screen to switch cameras. DISP changes the LCD.",
+    text: "Hold T to zoom smoothly in up to 5×, or hold W to zoom out. Release to stop. The lightning bolt toggles flash. On phones, tap FRONT / REAR above the screen to switch cameras. DISP changes the LCD.",
   },
   {
     target: ".bs, .dial",

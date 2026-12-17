@@ -58,6 +58,12 @@ function Camera() {
   }
   useEffect(() => {
     const handle = (e: KeyboardEvent) => {
+      const zoomKey = keys[e.key.toLowerCase()];
+      // Always stop a held zoom on keyup, even if focus/modifiers changed.
+      if (e.type === "keyup" && (zoomKey === "wide" || zoomKey === "tele")) {
+        key(zoomKey, false);
+        return;
+      }
       if (document.querySelector(".tutorial")) return;
       if (
         (e.target instanceof HTMLInputElement ||
@@ -78,10 +84,24 @@ function Camera() {
       if (!e.repeat) key(id, e.type === "keydown");
     };
     window.onkeydown = window.onkeyup = handle;
+    const releaseControls = () => { cancelZoom(); hold(""); };
+    const visibility = () => { if (document.hidden) releaseControls(); };
+    window.addEventListener("blur", releaseControls);
+    window.addEventListener("pagehide", releaseControls);
+    document.addEventListener("visibilitychange", visibility);
     boot(() => {
+      cancelZoom();
       hold("");
       setTour(true);
     }, setFlip);
+    return () => {
+      window.removeEventListener("blur", releaseControls);
+      window.removeEventListener("pagehide", releaseControls);
+      document.removeEventListener("visibilitychange", visibility);
+      if (window.onkeydown === handle) window.onkeydown = null;
+      if (window.onkeyup === handle) window.onkeyup = null;
+      cancelZoom();
+    };
   }, []);
   function btn(id: string, title: string, content: ReactNode) {
     return (
@@ -95,7 +115,8 @@ function Camera() {
           key(id, true);
         }}
         onPointerUp={() => key(id, false)}
-        onPointerCancel={() => hold("")}
+        onPointerCancel={() => { cancelZoom(id); hold(""); }}
+        onLostPointerCapture={() => cancelZoom(id)}
         onClick={(e) => {
           if (e.detail === 0) {
             key(id, true);
@@ -230,7 +251,7 @@ function Camera() {
     </main>
   );
 }
-import { boot, action, flipCamera, type FlipState } from "./control";
+import { boot, action, flipCamera, cancelZoom, type FlipState } from "./control";
 export function setSound(value: boolean) {
   sound = value;
 }
