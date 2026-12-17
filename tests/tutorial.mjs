@@ -12,6 +12,11 @@ try {
   const guide = p.locator(".tutorial");
   p.setDefaultTimeout(12000);
   await p.goto((process.env.BOOTH || "http://127.0.0.1:8769/") + "?demo");
+  await p.waitForSelector('#boot-screen[data-phase="logo"]', { timeout: 8000 });
+  await p.waitForSelector('#boot-screen[data-phase="dissolve"]');
+  assert.equal(await p.locator("#gift h1").textContent(), "For my love");
+  assert.equal(await p.locator("#gift p").textContent(), "Every little moment with you is my favourite.");
+  await p.waitForSelector("#boot-screen[hidden]", { state: "attached" });
   await guide.waitFor();
   await p.waitForTimeout(800);
   await p.screenshot({ path: "previews/tutorial.png" });

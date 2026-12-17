@@ -128,7 +128,7 @@ Open [http://127.0.0.1:8765](http://127.0.0.1:8765/). Setup creates a Python 3.1
 <details>
 <summary><strong>Personalize the experience</strong></summary>
 
-Edit [config.json](config.json) to customize the opening dedication, date stamp, default strip caption and the surprise shown after the tenth individual photograph. Rebuild/redeploy for hosted changes; refresh for local server configuration changes. Each strip pose counts as one photograph. Videos and assembled prints do not count.
+On startup, the LCD powers on with the original metallic red Moxie Booth emblem, then pixel-dissolves into the existing welcome dedication. The animation respects reduced-motion preferences. Edit [config.json](config.json) to customize the opening dedication, date stamp, default strip caption and the surprise shown after the tenth individual photograph. Rebuild/redeploy for hosted changes; refresh for local server configuration changes. Each strip pose counts as one photograph. Videos and assembled prints do not count.
 
 </details>
 

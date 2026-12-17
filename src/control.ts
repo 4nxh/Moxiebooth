@@ -1,4 +1,5 @@
 import { VIDEO_FPS, lockVideo60 } from "./video60";
+import { powerOn, dissolveBoot } from "./bootScreen";
 import { paint, labels, start, frame, layer, live, video, switchCamera, cameraFacing, mobileCamera, demoMode, type CameraFacing, AR_START, isFaceLens, prepareFaces, setRecordingMode } from "./render";
 import gift from "../config.json";
 import { tone, setSound } from "./main";
@@ -645,26 +646,37 @@ function loop(t: number) {
   last = t;
   paint(view(), fx, zoom, options[4], stamp());
 }
-async function dedication(line: string) {
-  const title = document.createElement("h1"),
-    body = document.createElement("p");
+async function dedication(line: string, opening = false) {
+  const panel = $("gift");
+  const title = document.createElement("h1"), body = document.createElement("p");
   title.textContent = "For " + gift.HER_NAME;
-  $("gift").replaceChildren(title, body);
-  $("gift").hidden = false;
-  await wait(280);
-  tone(659, 0.42, 659);
-  setTimeout(() => tone(988, 0.48, 988), 160);
-  for (const letter of line) {
-    body.textContent += letter;
-    await wait(Math.min(47, 3200 / line.length));
-  }
-  await wait(1400);
-  $("gift").hidden = true;
+  panel.replaceChildren(title, body);
+  panel.hidden = false;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  try {
+    if (opening) {
+      // Preserve the existing dedication exactly, beneath the pixel dissolve.
+      body.textContent = line;
+      await dissolveBoot();
+    }
+    await wait(reduced ? 80 : 280);
+    // Browsers can block audio until a gesture; never block the welcome screen.
+    try { tone(659, 0.42, 659); } catch {}
+    if (!reduced) setTimeout(() => { try { tone(988, 0.48, 988); } catch {} }, 160);
+    if (!opening && !reduced) {
+      for (const letter of line) {
+        body.textContent += letter;
+        await wait(Math.min(47, 3200 / Math.max(1, line.length)));
+      }
+    } else body.textContent = line;
+    await wait(reduced ? 500 : opening ? 1800 : 1400);
+  } finally { panel.hidden = true; }
 }
 let showTutorial: () => void;
 export async function boot(openTutorial: () => void, onFlipState?: (state: FlipState) => void) {
   showTutorial = openTutorial;
   if (onFlipState) updateFlip = onFlipState;
+  const intro = powerOn().catch(error => console.warn("Startup artwork unavailable", error));
   if (localHost) try {
     const values = await api("/api/config");
     for (const key of Object.keys(gift) as (keyof typeof gift)[]) {
@@ -674,7 +686,8 @@ export async function boot(openTutorial: () => void, onFlipState?: (state: FlipS
   } catch {
     message("Check config.json · Using built-in messages", 6500);
   }
-  await dedication(gift.MY_MESSAGE);
+  await intro;
+  await dedication(gift.MY_MESSAGE, true);
   try {
     await start();
     if (mobileCamera && cameraFacing === "environment") options[4] = false;
@@ -690,7 +703,8 @@ export async function boot(openTutorial: () => void, onFlipState?: (state: FlipS
   }
   if (!document.createElement("canvas").getContext("webgl2"))
     message("WebGL2 unavailable · Limited effects", 5000);
-  view().animate([{ opacity: 0 }, { opacity: 1 }], 700);
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+    view().animate([{ opacity: 0 }, { opacity: 1 }], 450);
   ready = true;
   hud();
   try {
