@@ -41,7 +41,7 @@ Moxie Booth can run entirely in the browser for everyday capture and playback. A
 | Full-resolution filtered photographs | 54 live effects and color grades | Private IndexedDB gallery on hosted sites |
 | MP4 or WebM recording, depending on browser support | Vintage film, grain, light leaks and playful overlays | JPEG, PNG and native video downloads |
 | Microphone audio, with silent-video fallback | 1,266 frame variants and multi-pose layouts | Playback, browsing, zoom and deletion |
-| Self-timer, mirror, digital zoom and date stamp | Custom paper colors and strip captions | Optional local AI enhancement and QR sharing |
+| Self-timer, mirror, mobile front/rear switch, digital zoom and date stamp | Custom paper colors and strip captions | Optional local AI enhancement and QR sharing |
 
 ### Inside the booth
 
@@ -96,7 +96,7 @@ Open [http://127.0.0.1:8765](http://127.0.0.1:8765/). Setup creates a Python 3.1
 
 ## Using Moxie Booth
 
-1. Open the camera and grant permission, or use demo mode.
+1. Open the camera and grant permission, or use demo mode. On phones and tablets, tap the FRONT / REAR camera-switch button above the LCD. The rear camera starts unmirrored; front and rear mirror settings are remembered independently during the session. Switching is disabled while capturing or recording.
 2. Pick an effect with the left/right controls or open the effect browser.
 3. Release the shutter to take a photograph. Switch to movie mode to start and stop video recording.
 4. Choose a frame or strip layout before capturing if you want a multi-pose print.

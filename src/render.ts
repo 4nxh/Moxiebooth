@@ -32,22 +32,78 @@ export const video = document.createElement("video"),
 export const frame = document.createElement("canvas"),
   layer = document.createElement("canvas");
 export let live = false;
-export async function start() {
-  demo.src = "/demo.png";
-  await demo.decode();
-  if (location.search.includes("demo")) return;
+export type CameraFacing = "user" | "environment";
+export let cameraFacing: CameraFacing = "user";
+export const mobileCamera = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+  || (navigator.maxTouchPoints > 1 && /Mac/i.test(navigator.platform));
+export const demoMode = new URLSearchParams(location.search).has("demo");
+
+function stopCamera() {
+  live = false;
+  video.pause();
+  const old = video.srcObject as MediaStream | null;
+  video.srcObject = null;
+  old?.getTracks().forEach((track) => track.stop());
+}
+
+async function openCamera(facing: CameraFacing, exact: boolean, deviceId?: string) {
   const stream = await navigator.mediaDevices.getUserMedia({
+    audio: false,
     video: {
       width: { ideal: 7680 },
       height: { ideal: 4320 },
       frameRate: { ideal: 30 },
+      ...(deviceId ? { deviceId: { exact: deviceId } } : mobileCamera || exact
+        ? { facingMode: exact ? { exact: facing } : { ideal: facing } } : {}),
     },
   });
-  video.srcObject = stream;
-  video.muted = true;
-  video.playsInline = true;
-  await video.play();
-  live = true;
+  try {
+    video.muted = true;
+    video.playsInline = true;
+    video.srcObject = stream;
+    await video.play();
+    const actual = stream.getVideoTracks()[0]?.getSettings().facingMode;
+    if (exact && actual && actual !== facing) throw Error("Requested camera unavailable");
+    cameraFacing = actual === "environment" ? "environment" : actual === "user" ? "user" : facing;
+    live = true;
+    quality = 1;
+    epoch = 0;
+    frames = 0;
+  } catch (error) {
+    stopCamera();
+    throw error;
+  }
+}
+
+export async function start() {
+  demo.src = "/demo.png";
+  await demo.decode();
+  if (demoMode) return;
+  await openCamera("user", false);
+}
+
+export async function switchCamera() {
+  if (!mobileCamera || demoMode) throw Error("Camera switching unavailable");
+  const previous = cameraFacing;
+  const previousId = (video.srcObject as MediaStream | null)?.getVideoTracks()[0]?.getSettings().deviceId;
+  const next: CameraFacing = previous === "user" ? "environment" : "user";
+  // iOS and some Android devices can open only one physical camera at a time.
+  stopCamera();
+  try {
+    await openCamera(next, true);
+  } catch (error) {
+    try {
+      if (previousId) {
+        try { await openCamera(previous, true, previousId); }
+        catch { await openCamera(previous, true); }
+      } else await openCamera(previous, true);
+    } catch {
+      // Leave the demo feed visible if camera access itself was lost.
+      stopCamera();
+    }
+    throw error;
+  }
+  return cameraFacing;
 }
 export function paint(
   canvas: HTMLCanvasElement,
@@ -60,8 +116,8 @@ export function paint(
   stripFrame?: HTMLCanvasElement,
 ) {
   const src = live ? video : demo,
-    w = video.videoWidth || demo.naturalWidth,
-    h = video.videoHeight || demo.naturalHeight;
+    w = (live ? video.videoWidth : demo.naturalWidth) || demo.naturalWidth,
+    h = (live ? video.videoHeight : demo.naturalHeight) || demo.naturalHeight;
   const now = performance.now();
   if (!full && !small) {
     frames++;

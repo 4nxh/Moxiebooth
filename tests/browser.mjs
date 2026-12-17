@@ -124,6 +124,65 @@ try {
   await p.waitForSelector("#hud img[src^='blob:']", { timeout: 10000 });
   assert.equal(errors.length, 0);
   console.log("Browser saving photo, video, export and reload passed");
+  assert.equal(await p.locator(".flip-camera").count(), 0, "Desktop must not show camera flip");
+
+// Exercise actual camera switching with a simulated mobile device.
+// The test wraps the fake Chromium stream to report the requested facing mode.
+const mobile = await browser.newContext({
+  viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  userAgent: "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 Chrome/125.0.0.0 Mobile Safari/537.36",
+});
+try {
+  const page = await mobile.newPage();
+  const errors = [];
+  page.on("pageerror", error => errors.push(error));
+  await page.addInitScript(() => {
+    localStorage.setItem("moxie.tour.v1", "done");
+    window.cameraRequests = [];
+    window.cameraTracks = [];
+    const native = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = async constraints => {
+      if (!constraints.video) return native(constraints);
+      const { facingMode, deviceId, ...video } = constraints.video;
+      const facing = facingMode?.exact || facingMode?.ideal || "user";
+      window.cameraRequests.push(facing);
+      if (window.rejectRear && facing === "environment") throw new DOMException("No rear camera", "OverconstrainedError");
+      const stream = await native({ ...constraints, video });
+      for (const track of stream.getVideoTracks()) {
+        const settings = track.getSettings.bind(track);
+        track.getSettings = () => ({ ...settings(), facingMode: facing });
+        window.cameraTracks.push(track);
+      }
+      return stream;
+    };
+  });
+  await page.goto("http://127.0.0.1:8899/");
+  const flip = page.locator(".flip-camera");
+  await flip.waitFor({ state: "visible", timeout: 15000 });
+  await page.waitForFunction(() => !document.querySelector(".flip-camera").disabled, null, { timeout: 15000 });
+  assert.equal(await flip.getAttribute("aria-pressed"), "false");
+  await flip.click();
+  await page.waitForFunction(() => {
+    const b = document.querySelector(".flip-camera");
+    return !b.disabled && b.getAttribute("aria-pressed") === "true";
+  }, null, { timeout: 15000 });
+  assert.equal(await page.evaluate(() => window.cameraTracks[0].readyState), "ended");
+  await flip.click();
+  await page.waitForFunction(() => {
+    const b = document.querySelector(".flip-camera");
+    return !b.disabled && b.getAttribute("aria-pressed") === "false";
+  }, null, { timeout: 15000 });
+  assert.deepEqual(await page.evaluate(() => window.cameraRequests.slice(0,3)), ["user","environment","user"]);
+  // An absent rear camera must restore the previous camera without reporting success.
+  await page.evaluate(() => { window.rejectRear = true; });
+  await flip.click();
+  await page.waitForFunction(() => !document.querySelector(".flip-camera").disabled, null, { timeout: 15000 });
+  assert.equal(await flip.getAttribute("aria-pressed"), "false");
+  assert.match(await page.locator("#notice").textContent(), /restored/);
+  assert.equal(errors.length, 0);
+  console.log("Mobile front/rear camera switching and recovery passed");
+} finally { await mobile.close(); }
+
 } finally {
   await browser.close();
   server.close();

@@ -1,4 +1,4 @@
-import { paint, labels, start, frame, layer, live, video } from "./render";
+import { paint, labels, start, frame, layer, live, video, switchCamera, cameraFacing, mobileCamera, demoMode, type CameraFacing } from "./render";
 import gift from "../config.json";
 import { tone, setSound } from "./main";
 import { paperNames, renderStrip } from "./strips";
@@ -252,7 +252,40 @@ async function refresh() {
   )
     hud();
 }
+export type FlipState = { enabled: boolean; facing: CameraFacing; switching: boolean };
+let updateFlip: (state: FlipState) => void = () => {};
+let switchingCamera = false;
+const mirrorPreferences: Record<CameraFacing, boolean> = { user: true, environment: false };
+function syncFlip() {
+  if (mobileCamera) updateFlip({
+    enabled: ready && !demoMode && mode === "live" && !busy && !recorder && !focus,
+    facing: cameraFacing,
+    switching: switchingCamera,
+  });
+}
+export async function flipCamera() {
+  if (!mobileCamera || demoMode || !ready || busy || recorder || focus || mode !== "live") return;
+  mirrorPreferences[cameraFacing] = options[4];
+  switchingCamera = true;
+  busy = true;
+  syncFlip();
+  message("Switching camera…", 10000);
+  try {
+    await switchCamera();
+    options[4] = mirrorPreferences[cameraFacing];
+    zoom = 1;
+    message(cameraFacing === "environment" ? "Rear camera" : "Front camera");
+  } catch (error) {
+    console.warn("Camera switch failed", error);
+    message(live ? "Other camera unavailable · Previous camera restored" : "Camera unavailable · Check permissions and retry", 6000);
+  } finally {
+    switchingCamera = false;
+    busy = false;
+    hud();
+  }
+}
 function hud() {
+  syncFlip();
   const el = $("hud"),
     s = shots[index];
   el.innerHTML = "";
@@ -446,11 +479,13 @@ let recorder: MediaRecorder | undefined,
 async function record() {
   if (recorder) {
     busy = true;
+    syncFlip();
     recorder.stop();
     $("lamp").className = "";
     return;
   }
   busy = true;
+  syncFlip();
   const feed = view().captureStream(30);
   try {
     try {
@@ -499,23 +534,27 @@ async function record() {
         message("Video save failed");
       } finally {
         busy = false;
+        syncFlip();
       }
     };
     r.start();
     view().getContext("2d")!.drawImage(view(), 0, 0);
     started = performance.now();
     recorder = r;
+    syncFlip();
     $("lamp").className = "recording";
   } catch {
     feed.getTracks().forEach((t) => t.stop());
     message("Recording unavailable");
   } finally {
     busy = false;
+    syncFlip();
   }
 }
 let last = 0;
 function loop(t: number) {
   requestAnimationFrame(loop);
+  if (switchingCamera) return;
   if (recorder)
     $("rec").textContent =
       "● REC " + new Date(Math.max(0, t - started)).toISOString().slice(14, 19);
@@ -548,8 +587,9 @@ async function dedication(line: string) {
   $("gift").hidden = true;
 }
 let showTutorial: () => void;
-export async function boot(openTutorial: () => void) {
+export async function boot(openTutorial: () => void, onFlipState?: (state: FlipState) => void) {
   showTutorial = openTutorial;
+  if (onFlipState) updateFlip = onFlipState;
   try {
     const values = await api("/api/config");
     for (const key of Object.keys(gift) as (keyof typeof gift)[]) {
@@ -562,6 +602,7 @@ export async function boot(openTutorial: () => void) {
   await dedication(gift.MY_MESSAGE);
   try {
     await start();
+    if (mobileCamera && cameraFacing === "environment") options[4] = false;
   } catch {
     message("Camera unavailable · Demo mode", 5000);
   }
@@ -589,6 +630,7 @@ export async function boot(openTutorial: () => void) {
 }
 async function shoot() {
   busy = true;
+  syncFlip();
   try {
     const strip = options[1],
       parts: Blob[] = [];
@@ -692,6 +734,7 @@ async function shoot() {
     message("Capture failed · Storage unavailable");
   } finally {
     busy = false;
+    syncFlip();
     stripActive = false;
     $("count").textContent = "";
     lockFocus(false);

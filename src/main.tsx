@@ -5,6 +5,7 @@ import "@fontsource/dotgothic16/400.css";
 import "./camera.css";
 import "./viewfinder.css";
 import { Tutorial } from "./Tutorial";
+import { mobileCamera } from "./render";
 
 let audio: AudioContext;
 export let sound = true;
@@ -48,6 +49,7 @@ const keys: Record<string, string> = {
 function Camera() {
   const [held, hold] = useState("");
   const [tour, setTour] = useState(false);
+  const [flip, setFlip] = useState<FlipState>({ enabled: false, facing: "user", switching: false });
   function key(name: string, down: boolean) {
     hold(down ? name : "");
     if (down) tone(name === "shutter" ? 1250 : 680);
@@ -66,7 +68,7 @@ function Camera() {
       if (
         (e.target instanceof HTMLButtonElement ||
           e.target instanceof HTMLAnchorElement) &&
-        e.target.closest("#hud") &&
+        e.target.closest("#hud, .flip-camera") &&
         ["Enter", " "].includes(e.key)
       )
         return;
@@ -79,7 +81,7 @@ function Camera() {
     boot(() => {
       hold("");
       setTour(true);
-    });
+    }, setFlip);
   }, []);
   function btn(id: string, title: string, content: ReactNode) {
     return (
@@ -134,6 +136,25 @@ function Camera() {
               filter="url(#chrome)"
             />
           </svg>
+          {mobileCamera && (
+            <button
+              type="button"
+              className="flip-camera"
+              disabled={tour || !flip.enabled}
+              aria-label={flip.facing === "user" ? "Switch to rear camera" : "Switch to front camera"}
+              aria-pressed={flip.facing === "environment"}
+              aria-busy={flip.switching}
+              title={flip.facing === "user" ? "Switch to rear camera" : "Switch to front camera"}
+              onClick={() => void flipCamera()}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 9a8 8 0 0 1 14-3l2 2M20 4v4h-4M20 15a8 8 0 0 1-14 3l-2-2M4 20v-4h4" />
+                <rect x="8" y="9" width="8" height="6" rx="1.4" />
+                <circle cx="12" cy="12" r="1.4" />
+              </svg>
+              <span>{flip.switching ? "…" : flip.facing === "user" ? "FRONT" : "REAR"}</span>
+            </button>
+          )}
           <div className="lcd" id="lcd">
             <canvas id="view" />
             <div id="hud" />
@@ -209,7 +230,7 @@ function Camera() {
     </main>
   );
 }
-import { boot, action } from "./control";
+import { boot, action, flipCamera, type FlipState } from "./control";
 export function setSound(value: boolean) {
   sound = value;
 }
