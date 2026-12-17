@@ -48,6 +48,10 @@ const context = await browser.newContext({
 });
 const p = await context.newPage();
 const errors = [];
+const apiRequests = [];
+p.on("request", (request) => {
+  if (/^\/(api(?:\/|$)|enhance$)/.test(new URL(request.url()).pathname)) apiRequests.push(request.url());
+});
 p.on("pageerror", (e) => errors.push(e));
 await p.addInitScript(() => localStorage.setItem("moxie.tour.v1", "done"));
 const stored = () =>
@@ -74,7 +78,7 @@ const stored = () =>
       }),
   );
 try {
-  await p.goto("http://127.0.0.1:8899/?demo", {
+  await p.goto("http://moxie.localhost:8899/?demo", {
     waitUntil: "domcontentloaded",
   });
   await p.waitForSelector("header", { timeout: 15000 });
@@ -115,6 +119,10 @@ try {
   await p.keyboard.press("Space");
   await p.waitForSelector("#hud video[src^='blob:']", { timeout: 15000 });
   assert.equal((await stored()).length, 2);
+  const [videoDownload] = await Promise.all([
+    p.waitForEvent("download"), p.locator("#hud .download").click(),
+  ]);
+  assert.match(videoDownload.suggestedFilename(), /\.(mp4|webm)$/);
 
   await p.reload({ waitUntil: "domcontentloaded" });
   await p.waitForSelector("header", { timeout: 15000 });
@@ -122,6 +130,11 @@ try {
   await p.waitForSelector("#hud video[src^='blob:']", { timeout: 10000 });
   await p.keyboard.press("ArrowRight");
   await p.waitForSelector("#hud img[src^='blob:']", { timeout: 10000 });
+  await p.keyboard.press("Delete");
+  await p.keyboard.press("Enter");
+  await p.waitForSelector("#hud video[src^='blob:']");
+  assert.equal((await stored()).length, 1);
+  assert.equal(apiRequests.length, 0, "Hosted mode must not call the local API");
   assert.equal(errors.length, 0);
   console.log("Browser saving photo, video, export and reload passed");
 } finally {

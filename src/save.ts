@@ -8,6 +8,7 @@ export type Shot = {
   state: string;
   frames?: string[] | null;
   created?: number;
+  temporary?: boolean;
 };
 const headers = { "X-Moxie": "local" };
 const destroy = (key: string) =>
@@ -175,7 +176,7 @@ export function savePanel(
         height +
         " · " +
         (file.size / 1048576).toFixed(2) +
-        " MB";
+        " MB" + (shot.temporary ? " · Temporary: download now" : "");
       qr.disabled = isBrowserShot(shot.id);
       if (qr.disabled) qr.textContent = "QR needs local server";
     } catch {

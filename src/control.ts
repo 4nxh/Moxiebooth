@@ -182,19 +182,26 @@ function message(text: string, ms = 2300) {
   clearTimeout(notice);
   notice = window.setTimeout(() => ($("notice").textContent = ""), ms);
 }
-let serverAvailable: boolean | null = null;
+// FastAPI is deliberately loopback-only. Hosted sites never upload captures.
+const localHost = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+let serverAvailable: boolean | null = localHost ? null : false;
 async function api(
   url: string,
   body?: FormData,
   method = body ? "POST" : "GET",
 ) {
+  if (!localHost) throw Error("Local server not used on hosted sites");
   const res = await fetch(url, {
     method,
     headers: { "X-Moxie": "local" },
     body,
+    signal: method === "GET" ? AbortSignal.timeout(5000) : undefined,
   });
-  if (!res.ok) throw Error("Local storage unavailable");
-  return res.json();
+  if (!res.ok) throw Error(`Local server: HTTP ${res.status}`);
+  const result = await res.json();
+  if (url === "/api/gallery" && !Array.isArray(result))
+    throw Error("Invalid gallery response");
+  return result;
 }
 async function saveCapture(
   url: string,
@@ -206,13 +213,18 @@ async function saveCapture(
 ) {
   if (serverAvailable !== false) {
     try {
-      return await api(url, form);
-    } catch {
+      const saved = await api(url, form);
+      if (!saved || typeof saved.id !== "string") throw Error("Invalid capture response");
+      return saved;
+    } catch (error) {
+      console.warn("Local server save failed; using browser storage", error);
       serverAvailable = false;
     }
   }
   const saved = await saveBrowserShot(blob, extension, frames, countPhoto);
-  message("Saved in this browser", 3500);
+  message(saved.temporary
+    ? "Storage unavailable · Download before closing this tab"
+    : "Saved in this browser", saved.temporary ? 15000 : 3500);
   return saved;
 }
 const shotTime = (shot: Shot) =>
@@ -220,7 +232,7 @@ const shotTime = (shot: Shot) =>
 async function refresh() {
   const current = shots[index];
   const [server, browser] = await Promise.allSettled([
-    api("/api/gallery") as Promise<Shot[]>,
+    localHost ? api("/api/gallery") as Promise<Shot[]> : Promise.reject(Error("Hosted mode")),
     listBrowserShots(),
   ]);
   if (server.status === "rejected" && browser.status === "rejected")
@@ -377,7 +389,7 @@ function hud() {
       save.download = (comparing ? null : s.enhanced) || s.id;
       save.href = media(save.download);
       save.className = "download";
-      save.textContent = photo ? "↓ Save / QR" : "↓ Save";
+      save.textContent = s.temporary ? "↓ Download (temporary)" : photo ? "↓ Save / QR" : "↓ Save";
       if (photo)
         save.onclick = (e) => {
           e.preventDefault();
@@ -451,8 +463,10 @@ async function record() {
     return;
   }
   busy = true;
-  const feed = view().captureStream(30);
+  let feed: MediaStream | undefined;
   try {
+    feed = view().captureStream(30);
+    const stream = feed;
     try {
       const mic = await navigator.mediaDevices.getUserMedia({ audio: true });
       feed.addTrack(mic.getAudioTracks()[0]);
@@ -475,13 +489,13 @@ async function record() {
     };
     r.onstop = async () => {
       $("lamp").className = "";
-      feed.getTracks().forEach((t) => t.stop());
+      stream.getTracks().forEach((t) => t.stop());
       recorder = undefined;
       $("rec").textContent = "";
       try {
         if (!chunks.length) throw Error();
         const blob = new Blob(chunks, {
-          type: chunks[0].type || mimeType,
+          type: chunks[0].type || r.mimeType || mimeType || "video/webm",
         });
         const data = new FormData();
         data.append("original", blob);
@@ -495,19 +509,24 @@ async function record() {
         );
         index = 0;
         change("play");
-      } catch {
+      } catch (error) {
+        console.error("Video save failed", error);
         message("Video save failed");
       } finally {
         busy = false;
       }
     };
-    r.start();
+    r.onerror = (event) => {
+      console.error("Recording error", event);
+      message("Recording interrupted · Trying to save captured video", 8000);
+    };
+    r.start(1000);
     view().getContext("2d")!.drawImage(view(), 0, 0);
     started = performance.now();
     recorder = r;
     $("lamp").className = "recording";
   } catch {
-    feed.getTracks().forEach((t) => t.stop());
+    feed?.getTracks().forEach((t) => t.stop());
     message("Recording unavailable");
   } finally {
     busy = false;
@@ -550,7 +569,7 @@ async function dedication(line: string) {
 let showTutorial: () => void;
 export async function boot(openTutorial: () => void) {
   showTutorial = openTutorial;
-  try {
+  if (localHost) try {
     const values = await api("/api/config");
     for (const key of Object.keys(gift) as (keyof typeof gift)[]) {
       if (typeof values[key] === "string") gift[key] = values[key];
@@ -614,11 +633,12 @@ async function shoot() {
       const still = document.createElement("canvas");
       const print = strip ? document.createElement("canvas") : undefined;
       paint(still, fx, zoom, options[4], stamp(), true, false, print);
+      // Only encode extra enhancement inputs if the local backend can use them.
       const files = Promise.all([
         jpeg(still),
-        jpeg(frame),
-        jpeg(layer, "image/png"),
-      ]);
+        serverAvailable === false ? Promise.resolve(null) : jpeg(frame),
+        serverAvailable === false ? Promise.resolve(null) : jpeg(layer, "image/png"),
+      ] as const);
       if (flash)
         $("lcd").animate(
           [{ filter: "brightness(0) invert(1)" }, { filter: "none" }],
@@ -628,8 +648,8 @@ async function shoot() {
       if (print) parts.push(await jpeg(print));
       const form = new FormData();
       form.append("original", original);
-      form.append("clean", clean);
-      form.append("layer", overlay);
+      if (clean) form.append("clean", clean);
+      if (overlay) form.append("layer", overlay);
       const saved = await saveCapture(
         "/enhance",
         form,
@@ -688,7 +708,8 @@ async function shoot() {
     }
     if (surprise) await dedication(gift.TENTH_MESSAGE);
     change("live");
-  } catch {
+  } catch (error) {
+    console.error("Capture failed", error);
     message("Capture failed · Storage unavailable");
   } finally {
     busy = false;
