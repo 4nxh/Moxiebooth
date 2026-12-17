@@ -5,6 +5,7 @@ import "@fontsource/dotgothic16/400.css";
 import "./camera.css";
 import "./viewfinder.css";
 import { Tutorial } from "./Tutorial";
+import { DesktopControls } from "./DesktopControls";
 import { mobileCamera } from "./render";
 
 let audio: AudioContext;
@@ -50,6 +51,7 @@ const keys: Record<string, string> = {
 function Camera() {
   const [held, hold] = useState("");
   const [tour, setTour] = useState(false);
+  const [desktop, setDesktop] = useState<DesktopState>({ enabled: false, flash: false, flashEnabled: true, exposure: 0, tint: 0, warmth: 0 });
   const [flip, setFlip] = useState<FlipState>({ enabled: false, facing: "user", switching: false });
   function key(name: string, down: boolean) {
     hold(down ? name : "");
@@ -75,7 +77,7 @@ function Camera() {
       if (
         (e.target instanceof HTMLButtonElement ||
           e.target instanceof HTMLAnchorElement) &&
-        e.target.closest("#hud, .flip-camera") &&
+        e.target.closest("#hud, .flip-camera, .desktop-adjustments") &&
         ["Enter", " "].includes(e.key)
       )
         return;
@@ -94,7 +96,7 @@ function Camera() {
       cancelZoom();
       hold("");
       setTour(true);
-    }, setFlip);
+    }, setFlip, setDesktop);
     return () => {
       window.removeEventListener("blur", releaseControls);
       window.removeEventListener("pagehide", releaseControls);
@@ -130,9 +132,11 @@ function Camera() {
     );
   }
   return (
+    <>
     <main>
       <div className="camera-case">
         <div className="body">
+          {!mobileCamera && <DesktopControls state={desktop} blocked={tour} />}
           {btn("shutter", "Shutter · Space", "")}
           <svg
             className="brand"
@@ -251,9 +255,11 @@ function Camera() {
         </div>
       </div>
     </main>
+    <div id="screen-flash" hidden aria-hidden="true" />
+    </>
   );
 }
-import { boot, action, flipCamera, cancelZoom, type FlipState } from "./control";
+import { boot, action, flipCamera, cancelZoom, type FlipState, type DesktopState } from "./control";
 export function setSound(value: boolean) {
   sound = value;
 }

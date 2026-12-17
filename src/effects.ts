@@ -1,4 +1,5 @@
 import grades from "./grades.json";
+import { colorGains } from "./adjustments";
 const surface = document.createElement("canvas");
 const gl = surface.getContext("webgl2", { alpha: false, antialias: false })!;
 const vert = `#version 300 es
@@ -17,6 +18,7 @@ uniform vec2 crop;
 uniform vec4 tone;
 uniform vec3 tint;
 uniform vec2 lens;
+uniform vec3 manualGain;
 void main(){
  vec2 p=(uv-.5)*crop+.5;
  if(effect==12){
@@ -73,7 +75,7 @@ void main(){
    c=mix(c,brown,tone.w)+tint/255.;
    c*=1.-lens.y*smoothstep(.2,.72,length(uv-.5));
  }
- pixel=vec4(c,1.);
+ pixel=vec4(clamp(c*manualGain,0.,1.),1.);
 }`;
 let program: WebGLProgram;
 function setup() {
@@ -137,6 +139,7 @@ export function filter(
     (mirror ? -1 : 1) / zoom,
     1 / zoom,
   );
+  gl.uniform3f(gl.getUniformLocation(program, "manualGain"), ...colorGains());
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   return surface;
 }

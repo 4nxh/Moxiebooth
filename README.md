@@ -132,6 +132,10 @@ On startup, the LCD powers on with the original metallic red Moxie Booth emblem,
 
 </details>
 
+## Desktop camera adjustments
+
+The circular controls to the left of the LCD appear on desktop/laptop landscape layouts (not on phones or tablets). Flash enables a full-white browser viewport immediately after the countdown and briefly illuminates the subject before the shutter captures the camera feed. It is off by default on desktop; it does not control hardware flash or change system brightness. EV +/− adjusts digital exposure in 1/3-stop increments from −2 to +2 EV. Tint and Warmth open sliders for green–magenta and cool–warm color balance, with individual reset buttons. Adjustments affect the preview, photos, video and strips; they combine with the selected film grade and are applied before AR overlays. The original mobile controls remain unchanged.
+
 ## AR face lenses
 
 Open BS → **AR LENSES** (or press A on a keyboard). Choose Puppy, Bunny, Coquette, Sakura crown, Retro shades, Soft beauty, Alien eyes, Kiss marks or Kawaii stars. The original Cat ears remains in the first effects page. Masks follow up to two faces, move with head roll and camera zoom, and are composited into photos, videos and strips. Puppy reacts to mouth opening. Soft beauty uses localized feathered smoothing and makeup; Alien eyes magnifies the eye regions. Both front and rear cameras are supported.
