@@ -1,94 +1,248 @@
-# Moxie Booth · MB–01
+<h1 align="center">Moxie Booth</h1>
+<p align="center"><strong>A little digital camera for everyday memories.</strong></p>
+<p align="center">
+  A Japanese retro-inspired photobooth for your browser.<br>
+  Live camera effects, video, collectible photo strips and a private gallery.
+</p>
 
-A silver digital camera for two. Everything runs on the computer that opens the booth. A deployed copy without the local server saves captures in that browser instead.
+<p align="center">
+  <img src="https://img.shields.io/badge/React-TypeScript-20232a?style=flat-square&logo=react&logoColor=61DAFB" alt="React and TypeScript">
+  <img src="https://img.shields.io/badge/Vite-Frontend-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite">
+  <img src="https://img.shields.io/badge/Storage-IndexedDB-555555?style=flat-square" alt="IndexedDB">
+  <img src="https://img.shields.io/badge/Hosting-Vercel-000000?style=flat-square&logo=vercel" alt="Vercel">
+</p>
 
-![Camera with two tracked faces](previews/cat.png)
+<p align="center">
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#deploy-on-vercel">Deployment</a> ·
+  <a href="#privacy-and-storage">Privacy</a>
+</p>
 
-## Run on this computer
+<p align="center">
+  <img src="previews/front.png" alt="Moxie Booth's silver compact camera interface with live viewfinder and physical-style controls" width="900">
+  <br><sub>MB–01 · The camera interface, captured from the application in demo mode.</sub>
+</p>
 
-From the project directory, run `npm start`. Open [Moxie Booth](http://127.0.0.1:8765/) in Edge or Chrome. The command builds the React app and serves it with FastAPI on the same loopback port. Stop with Ctrl+C. The first opening plays a short dedication. If audio autoplay is blocked, the chime can wait for the first press.
+## About
 
-**Personalize before giving it to her.** Edit [config.json](config.json) and refresh the page. HER_NAME appears after “For”. MY_MESSAGE is typed on the LCD. SPECIAL_DATE overrides today’s date on the photo and strip when enabled. Use a short value like 2026.12.18, or leave it blank for the current date. STRIP_MESSAGE is the default caption. TENTH_MESSAGE appears after the tenth individual photo. Each pose counts once. Videos and the assembled print add none. Deleting a picture does not reset the counter.
+Moxie Booth brings the experience of a compact digital camera into the browser. Its interface is inspired by early digital cameras, Japanese photo booths and analog film: a silver camera body, tactile controls, shutter sounds, a small LCD and a library of photographic effects.
 
-To rehearse without changing the gift counter, use `npm run test-server` and open [the separate demo](http://127.0.0.1:8769/?demo). The regular gallery and test gallery have independent counters.
+Use your webcam to take a full-resolution still, record a short video with live effects, or create a multi-pose photo strip. Review your captures in the camera's playback mode, customize a print, and download the finished result. Everything is designed to feel like using a camera rather than navigating a conventional web dashboard.
 
-## Camera tutorial
+Moxie Booth can run entirely in the browser for everyday capture and playback. An optional local Python service adds model-based image restoration, a filesystem gallery and temporary QR sharing on a trusted local network.
 
-The guide opens automatically on first use in each browser. Choose Next or Back, or use the arrow keys. Skip or Escape closes it at any step. To replay, open MENU, select Camera tutorial and press SET.
+## Features
 
-## Controls
+| Capture | Create | Keep |
+| :--- | :--- | :--- |
+| Full-resolution filtered photographs | 54 live effects and color grades | Private IndexedDB gallery on hosted sites |
+| MP4 or WebM recording, depending on browser support | Vintage film, grain, light leaks and playful overlays | JPEG, PNG and native video downloads |
+| Microphone audio, with silent-video fallback | 1,266 frame variants and multi-pose layouts | Playback, browsing, zoom and deletion |
+| Self-timer, mirror, digital zoom and date stamp | Custom paper colors and strip captions | Optional local AI enhancement and QR sharing |
 
-| Key | Camera | Action |
-| --- | --- | --- |
-| Space | Top shutter | Hold for focus, release for photo or start/stop video. Physical focus depends on camera hardware and browser support. |
-| C | Red camera | Toggle photo/movie or return from playback |
-| P | Playback | Open the latest capture |
-| − / + | W / T | Zoom from 1× to 4×. In playback use W for thumbnails, T for magnification |
-| M | MENU | Open or close settings. Also cancels an active strip after the current step |
-| D | DISP | Full, minimal or hidden live indicators |
-| B | BS | Browse 54 effects in six pages with W / T |
-| S or ↑ | Strips | Select paper with left and right, then press SET |
-| L | Frame library | Search frames and choose a layout |
-| Q | Save / QR | Open export options in photo playback |
-| Arrows | Dial | Browse effects and captures or navigate settings |
-| Enter | SET | Confirm, toggle a setting or play/pause. Hold on an enhanced photo to see the original |
-| F / Delete | Flash / trash | Toggle flash. In playback press SET to delete both versions or F to cancel |
+### Inside the booth
 
-The camera stays front-facing. Press left or right to cycle effects and see their names in the viewfinder.
+<table>
+  <tr>
+    <td width="50%"><img src="previews/more-effects.png" alt="In-app effect selection screen"><br><strong>Find your look</strong><br><sub>Browse live color grades and camera effects.</sub></td>
+    <td width="50%"><img src="previews/library.png" alt="In-app frame library with layout and paper options"><br><strong>Make it a keepsake</strong><br><sub>Choose frames, layouts, themes and paper colors.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="previews/movie.png" alt="Moxie Booth recording a video using a simulated camera"><br><strong>Capture movement</strong><br><sub>Record filtered video directly from the viewfinder.</sub></td>
+    <td width="50%"><img src="previews/export.png" alt="In-app photo export panel"><br><strong>Save your memories</strong><br><sub>Export an individual photo or a finished print.</sub></td>
+  </tr>
+</table>
 
-![Effects](previews/grades.png)
+<p align="center">
+  <img src="previews/templates.png" alt="Photo strip template selection within Moxie Booth" width="800">
+  <br><sub>Photo strips and print styles.</sub>
+</p>
 
-**Strips** — Press ↑ to select a four-shot design, including seven supplied templates. Open Frame library for ten more layouts with one to six poses. Use MENU to edit the caption or disable strip mode. Release the shutter to start. Each pose has a three-second countdown. Left and right switch effects between poses. The print uses filtered originals and each individual photo is enhanced separately.
+<sub>All interface images above are existing application screenshots from the project's preview collection, not promotional UI renders. Some screenshots use the built-in AI-generated demo photograph; others use a simulated webcam. They illustrate the interface, not real-world camera quality.</sub>
 
-![Strip designs](previews/templates.png)
+## Getting started
 
-The [Stillroom v0.9.0 release](https://github.com/jzc9307/Stillroom/releases/tag/v0.9.0) provided names, numerical settings for 36 presets, layout dimensions and frame catalog data. Moxie renders its own effects and artwork for 1,266 frame variants. Results differ from Stillroom. Its application code and illustrations remain with the author under the [Stillroom license](https://github.com/jzc9307/Stillroom/blob/main/LICENSE.txt).
+### Browser-only mode
 
-## Download or scan
+Requires Node.js 22.12+ (or a newer version supported by the project's Vite release), npm, and a modern browser with camera access. No Python installation is needed for ordinary capture, playback and downloads.
 
-Open playback with P. Choose a photo or strip and press Save / QR. Pick the saved print, a single pose or a four-shot strip. Older prints without pose records can be saved as a whole. To use an enhancement that finishes while the panel is open, reopen it from playback. Choose JPEG or PNG and press Download. PNG preserves the decoded pixels of a JPEG without restoring lost detail.
+```bash
+git clone https://github.com/4nxh/Moxiebooth.git
+cd Moxiebooth
+npm ci
+npm run dev
+```
 
-![Save options](previews/export.png)
+Open the URL printed by Vite. Allow camera access when prompted. Allow microphone access if you want audio in your recordings.
 
-For a phone, choose Show QR code and scan with the phone camera on the same trusted Wi-Fi. Tap the link, then press and hold the image to save. Anyone with the link and network access can open that image over unencrypted HTTP until you press Close link or five minutes pass. No upload to a cloud service is involved. A firewall or guest Wi-Fi isolation can block access. Use Download if the phone cannot connect.
+To test without a webcam, append `?demo` to the application URL. The first visit includes an interactive controls tutorial.
 
-## Deploy on Vercel
+### Full local mode
 
-Import this repository as a Vite project. Use `npm ci` for installation, `npm run build` for the build, and `dist` as the output directory (provided in vercel.json). Do not run Python setup or npm start on Vercel.
+Use this mode for the optional Python AI enhancement pipeline, local filesystem storage, face tracking assets and local-network QR sharing.
 
-On non-loopback domains, the app uses IndexedDB directly and never sends media to the local API. Captures are private to the current browser and origin; a Vercel preview URL has a separate gallery from the production URL. If storage is full or blocked, a capture is retained in the current tab so it can be downloaded before closing or refreshing. Browser data can be cleared or evicted, so download important media.
+Install Node.js and [uv](https://docs.astral.sh/uv/getting-started/installation/), then run from the project directory:
 
-Python AI enhancement and local-network QR sharing remain available with npm start on the local computer only. The optional face-tracking model and WASM assets are generated by local setup; without these assets the cat effect is unavailable on static deployments.
-
-For a hosted-mode regression check, build and run `npm run test:browser` (requires Edge or CHROME_PATH pointing to a Chromium installation).
-
-## Setup on another computer
-
-Install Node 22.12+ and uv. For Python users, `python -m pip install uv` is another way to install uv. Use an internet connection for setup. Allow several GB of disk space for PyTorch, libraries and model files.
-
-```sh
+```bash
 npm ci
 npm run setup
 npm start
 ```
 
-Setup creates .envcam with Python 3.12. It selects CUDA 12.8 wheels when nvidia-smi is present, CPU wheels on other Windows/Linux machines and native PyTorch on macOS. Update the NVIDIA driver if needed. [weights.py](weights.py) copies the local MediaPipe runtime and downloads the models once from their publishers. [hashes.json](hashes.json) pins their SHA-256 digests. Repeat setup if a model is missing.
+Open [http://127.0.0.1:8765](http://127.0.0.1:8765/). Setup creates a Python 3.12 virtual environment, installs dependencies and downloads the required model weights. Allow several GB of disk space and an internet connection for initial setup. GPU support depends on the operating system and installed drivers.
 
-## Files and privacy
+## Using Moxie Booth
 
-- With the local server, the app saves full-size filtered JPEG originals, .enhanced.jpg copies, printed strips and MP4 or WebM videos in [gallery](gallery/). Without it, such as on a deployed static link, captures are saved in IndexedDB in the current browser on the current device. They remain available in playback after refresh, but clearing site data deletes them and they do not sync to another browser or device. AI enhancement and QR sharing still need the local server. The gallery listens on 127.0.0.1. QR sharing temporarily serves only the selected export on a separate local network port. The files are ordinary local files. Keep the folder outside cloud sync if you want it to stay exclusively on this device.
-- The camera requests high-resolution video. Live rendering targets 30 fps at 1280 pixels wide, reducing shader resolution under load. Stills use the negotiated source dimensions. A denied camera switches to the sample. Reload with permission to retry. The microphone is requested for recording only. Denial produces silent video. Stop recording before closing the tab.
-- [src/render.ts](src/render.ts) combines WebGL2 color processing and a transparent layer with grain, scanlines, date and artwork. [src/cat.ts](src/cat.ts) tracks up to two faces locally. Enable WebGL2 for the full effect set.
-- [server.py](server.py) saves the original first. POST /enhance also accepts a clean filtered frame and an overlay. A single worker runs [enhance.py](enhance.py) using Spandrel, tiled Real-ESRGAN x4v3 downsampled to 2×, facexlib alignment, GFPGAN v1.4 at 50% blend, mild sharpening and overlay compositing. CUDA, MPS or CPU is selected at runtime. The first job includes model loading. A failed job leaves the original available. Restarting resumes pending jobs. Video bypasses AI.
-- With the test server running, run `npm test` in another terminal. Tests use Edge, simulated devices and tests/gallery. They exercise capture, comparison, deletion, MP4/WebM playback, denied permissions, strip assembly, the surprise, camera layout, the frame library and exports. The QR test temporarily shares a demo photo over the local network and checks revocation.
+1. Open the camera and grant permission, or use demo mode.
+2. Pick an effect with the left/right controls or open the effect browser.
+3. Release the shutter to take a photograph. Switch to movie mode to start and stop video recording.
+4. Choose a frame or strip layout before capturing if you want a multi-pose print.
+5. Open playback and select a capture. Use Save / QR for photographs or Save for video.
 
-## Demo asset
+<details>
+<summary><strong>Keyboard shortcuts</strong></summary>
 
-The built-in image generator created [the sample](public/demo.png) with this prompt.
+| Key | Action |
+| --- | --- |
+| Space | Hold for focus; release to capture a photo or start/stop video |
+| C | Switch photo/movie mode or return to camera |
+| P | Open playback |
+| Left / Right | Browse effects or captures |
+| W / T buttons, − / + | Zoom; thumbnails or magnification in playback |
+| M | Menu; cancel an active strip after the current step |
+| D | Change display information |
+| B | Browse the effects library |
+| S or ↑ | Choose a strip layout |
+| L | Open the frame library |
+| Q | Open photo export |
+| Enter | Confirm or play/pause; hold to compare enhanced and original photos |
+| F or Delete | Flash toggle or delete in playback |
+| Escape | Cancel / return where supported |
 
-> Landscape 16:9 full bleed photograph for a photo booth camera sample. Candid webcam perspective of a very cute young adult couple in their mid 20s, East Asian woman with black bob bangs, tiny red hair clip and ivory knit sweater at left, man with tousled black hair and a navy crewneck at right. Cheeks together, she is winking and smiling, he is laughing with eyes crinkled looking at her. Heads fully in frame, centrally grouped with room on both sides and headroom. Waist-up. Charming lived-in Japanese apartment with leafy plants and records on wood shelves, window with sheer curtains and late afternoon sun from left, a glowing orange globe lamp on right. Warm cream and muted greens, soft hazy vintage Japanese analog film photography, joyful, intimate, natural skin texture. No text, no UI, no borders, no devices visible.
+</details>
 
+<details>
+<summary><strong>Personalize the experience</strong></summary>
 
+Edit [config.json](config.json) to customize the opening dedication, date stamp, default strip caption and the surprise shown after the tenth individual photograph. Rebuild/redeploy for hosted changes; refresh for local server configuration changes. Each strip pose counts as one photograph. Videos and assembled prints do not count.
 
+</details>
 
+## How it works
 
+```mermaid
+flowchart TD
+    A[Webcam and microphone] --> B[Canvas and WebGL effects]
+    B --> C[Photo or strip encoder]
+    B --> D[MediaRecorder]
+    C --> E{Storage mode}
+    D --> E
+    E -->|Hosted browser| F[IndexedDB]
+    E -->|Local Python service| G[Filesystem gallery]
+    G --> H[Optional AI enhancement]
+    F --> I[Playback and export]
+    G --> I
+    H --> I
+```
+
+| Layer | Technology |
+| --- | --- |
+| Interface | React, TypeScript, CSS, Vite |
+| Camera and effects | MediaDevices, Canvas 2D, WebGL2 |
+| Video | MediaRecorder, canvas capture stream, microphone tracks |
+| Browser storage | IndexedDB, Blob objects and object URLs |
+| Optional face tracking | MediaPipe Face Landmarker |
+| Local backend | FastAPI, Uvicorn, Python |
+| Optional restoration | Real-ESRGAN, GFPGAN, Spandrel, PyTorch |
+| Browser integration tests | Playwright |
+
+The camera requests the best available source dimensions for stills and targets a 1280-pixel-wide, 30 fps live view. Actual resolution and performance depend on the device. On the local backend, the original is saved before asynchronous enhancement; a failed enhancement leaves the original available.
+
+## Deploy on Vercel
+
+Import the repository into Vercel and select the **Vite** framework preset. The included [vercel.json](vercel.json) defines the static build configuration.
+
+| Setting | Value |
+| --- | --- |
+| Install command | `npm ci` |
+| Build command | `npm run build` |
+| Output directory | `dist` |
+| Framework | Vite |
+
+Do not run the Python setup or `npm start` as the Vercel build command. On a hosted domain the app uses browser storage directly and does not send captures to a remote API.
+
+### Hosted vs. local
+
+| Capability | Vercel / static hosting | Local full setup |
+| --- | :---: | :---: |
+| Photos, video, strips | Yes | Yes |
+| Playback and downloads | Yes | Yes |
+| Persistent gallery | IndexedDB | Local files, with browser fallback |
+| Real-ESRGAN / GFPGAN | No | Yes |
+| Local-network QR sharing | No | Yes |
+| Face-tracked cat effect | Requires model/WASM assets | Yes, after setup |
+
+## Privacy and storage
+
+Hosted captures are stored in the current browser on the current device. They are not uploaded to GitHub, Vercel or a cloud photo service by the application. Different browsers, preview URLs and production domains have separate galleries.
+
+Browser storage can be cleared or evicted. If persistent storage is unavailable, the application retains the capture in the current tab and marks it as temporary; download it before closing or refreshing. Download important captures regardless of storage mode.
+
+Full local mode stores files in `gallery/` by default. QR sharing temporarily exposes only the selected image through a separate local-network server over unencrypted HTTP. Use it only on a trusted network; close the link when finished. Links expire after five minutes.
+
+## Development
+
+```bash
+npm run build        # Type-check and build the production frontend
+npm run test:browser # Hosted-mode photo/video persistence and export tests
+```
+
+The browser test requires a built `dist/` directory and Edge, or a Chromium binary selected via `CHROME_PATH`.
+
+For the full local integration suite, start the isolated test server in one terminal and run tests in another:
+
+```bash
+npm run test-server
+# In a second terminal:
+npm test
+```
+
+The test server uses `tests/gallery` and port 8769, independent of the normal gallery.
+
+<details>
+<summary><strong>Project structure</strong></summary>
+
+```text
+Moxiebooth/
+├── src/
+│   ├── main.tsx          # Camera interface
+│   ├── control.ts       # Capture, recording and playback
+│   ├── render.ts        # Live rendering
+│   ├── effects.ts       # Visual effects
+│   ├── browserGallery.ts # IndexedDB storage
+│   ├── save.ts          # Photo export
+│   ├── strips.ts        # Strip rendering
+│   └── printLibrary.ts  # Frame and layout library
+├── public/              # Static assets
+├── previews/            # Application screenshots
+├── tests/               # Browser integration tests
+├── server.py            # Optional local API
+├── enhance.py           # Optional restoration pipeline
+├── sharing.py           # Temporary local QR sharing
+└── vercel.json          # Static deployment configuration
+```
+
+</details>
+
+## Credits
+
+Moxie Booth uses open-source browser and machine-learning libraries, including React, Vite, MediaPipe, PyTorch, Real-ESRGAN and GFPGAN.
+
+The [Stillroom v0.9.0 release](https://github.com/jzc9307/Stillroom/releases/tag/v0.9.0) provided names, numerical settings for 36 presets, layout dimensions and frame catalog data. Moxie renders its own effects and artwork for 1,266 frame variants. Results differ from Stillroom. Its application code and illustrations remain with their author under the [Stillroom license](https://github.com/jzc9307/Stillroom/blob/main/LICENSE.txt).
+
+The bundled [demo photograph](public/demo.png) was generated as a sample camera feed and is not a real photograph of the application's users.
+
+---
+
+<p align="center"><strong>MOXIE BOOTH · MB–01</strong><br><sub>Capture the moment. Keep it yours.</sub></p>
