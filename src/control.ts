@@ -313,7 +313,7 @@ function advanceZoom(now: number, release = false) {
   const elapsed = Math.max(0, (now - hold.start) / 1000);
   const distance = Math.max(release ? TAP_ZOOM : 0, elapsed * ZOOM_PER_SECOND);
   const changed = applyZoom(hold.initial + (hold.key === "tele" ? 1 : -1) * distance);
-  if (release || zoom === MAX_ZOOM || zoom === 1 && hold.key === "wide") cancelZoom();
+  if (release || (zoom === MAX_ZOOM && hold.key === "tele") || (zoom === 1 && hold.key === "wide")) cancelZoom();
   return changed;
 }
 
