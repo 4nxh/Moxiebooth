@@ -13,6 +13,7 @@ const types = {
   ".png": "image/png",
   ".woff": "font/woff",
   ".woff2": "font/woff2",
+  ".wasm": "application/wasm",
 };
 const server = createServer(async (req, res) => {
   const pathname = req.url.split("?")[0];
@@ -111,6 +112,15 @@ try {
   await p.waitForFunction(() => document.querySelector("#zoom-readout").textContent === "1.0×", null, { timeout: 6000 });
   await p.keyboard.up("-");
 
+  // Check the AR page and real model load using the bundled demo photograph.
+  await p.keyboard.press("a");
+  assert.equal(await p.locator(".grid button").count(), 9);
+  await p.getByRole("button", { name: "Puppy", exact: true }).click();
+  await p.waitForFunction(() => document.querySelector("#view").dataset.lensState === "ready", null, { timeout: 60000 });
+  await p.waitForFunction(() => Number(document.querySelector("#view").dataset.faceCount) >= 1, null, { timeout: 15000 });
+  await p.keyboard.press("a");
+  await p.locator(".ar-key").click();
+  await p.keyboard.press("Enter");
   await p.keyboard.press("Space");
   await p.waitForSelector("#hud img[src^='blob:']", { timeout: 15000 });
   assert.equal((await stored()).length, 1);

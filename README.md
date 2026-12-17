@@ -38,7 +38,7 @@ Moxie Booth can run entirely in the browser for everyday capture and playback. A
 
 | Capture | Create | Keep |
 | :--- | :--- | :--- |
-| Full-resolution filtered photographs | 54 live effects and color grades | Private IndexedDB gallery on hosted sites |
+| Full-resolution filtered photographs | 63 live effects, including 10 face lenses | Private IndexedDB gallery on hosted sites |
 | MP4 or WebM recording, depending on browser support | Vintage film, grain, light leaks and playful overlays | JPEG, PNG and native video downloads |
 | Microphone audio, with silent-video fallback | 1,266 frame variants and multi-pose layouts | Playback, browsing, zoom and deletion |
 | Self-timer, mirror, mobile front/rear switch, smooth hold-to-zoom (1–5×) and date stamp | Custom paper colors and strip captions | Optional local AI enhancement and QR sharing |
@@ -115,6 +115,7 @@ Open [http://127.0.0.1:8765](http://127.0.0.1:8765/). Setup creates a Python 3.1
 | M | Menu; cancel an active strip after the current step |
 | D | Change display information |
 | B | Browse the effects library |
+| A | Open the AR lens page |
 | S or ↑ | Choose a strip layout |
 | L | Open the frame library |
 | Q | Open photo export |
@@ -130,6 +131,12 @@ Open [http://127.0.0.1:8765](http://127.0.0.1:8765/). Setup creates a Python 3.1
 Edit [config.json](config.json) to customize the opening dedication, date stamp, default strip caption and the surprise shown after the tenth individual photograph. Rebuild/redeploy for hosted changes; refresh for local server configuration changes. Each strip pose counts as one photograph. Videos and assembled prints do not count.
 
 </details>
+
+## AR face lenses
+
+Open BS → **AR LENSES** (or press A on a keyboard). Choose Puppy, Bunny, Coquette, Sakura crown, Retro shades, Soft beauty, Alien eyes, Kiss marks or Kawaii stars. The original Cat ears remains in the first effects page. Masks follow up to two faces, move with head roll and camera zoom, and are composited into photos, videos and strips. Puppy reacts to mouth opening. Soft beauty uses localized feathered smoothing and makeup; Alien eyes magnifies the eye regions. Both front and rear cameras are supported.
+
+MediaPipe Face Landmarker runs in the browser. The build copies its installed WASM runtime and downloads the pinned official model, verifies its SHA-256 checksum and serves it from the same origin. The model loads lazily; the first lens can take longer to start. Inference is throttled based on device speed, while the camera renderer continues updating independently. No face frames or landmarks are uploaded by the lens engine. These are custom 2D AR effects, not Snap Camera Kit or 3D masks.
 
 ## How it works
 
@@ -154,7 +161,7 @@ flowchart TD
 | Camera and effects | MediaDevices, Canvas 2D, WebGL2 |
 | Video | MediaRecorder, canvas capture stream, microphone tracks |
 | Browser storage | IndexedDB, Blob objects and object URLs |
-| Optional face tracking | MediaPipe Face Landmarker |
+| AR face tracking | MediaPipe Face Landmarker, Canvas 2D, WebGL |
 | Local backend | FastAPI, Uvicorn, Python |
 | Optional restoration | Real-ESRGAN, GFPGAN, Spandrel, PyTorch |
 | Browser integration tests | Playwright |
@@ -183,7 +190,7 @@ Do not run the Python setup or `npm start` as the Vercel build command. Hosted d
 | Persistent gallery | IndexedDB | Local files, with browser fallback |
 | Real-ESRGAN / GFPGAN | No | Yes |
 | QR sharing | Yes, after Redis setup (HTTPS) | Yes (trusted local Wi-Fi) |
-| Face-tracked cat effect | Requires model/WASM assets | Yes, after setup |
+| Face-tracked AR lenses | Yes, browser-based | Yes |
 
 ## Hosted QR sharing (Vercel)
 

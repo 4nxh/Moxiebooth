@@ -484,3 +484,34 @@ main {
 @media (orientation: portrait) {
   .body > .flip-camera { left: 48%; top: 2.6%; height: max(40px, 6.5%); }
 }
+
+/* A separate AR shortcut inside the effect browser; existing controls unchanged. */
+#hud .ar-key {
+  position: absolute;
+  left: 2%;
+  bottom: 2%;
+  z-index: 3;
+  padding: 0.35cqw 0.8cqw;
+  border-radius: 0.65cqw;
+  background: #7d2723ef;
+  border: 1px solid #ffd9ca99;
+  color: #fff;
+  font-size: max(10px, 1.25cqw);
+  text-shadow: none;
+  box-shadow: none;
+}
+#lens-status {
+  position: absolute;
+  left: 50%;
+  top: 12%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90%;
+  padding: 0.4cqw 0.9cqw;
+  border-radius: 0.5cqw;
+  background: #161010d9;
+  text-align: center;
+  font-size: max(10px, 1.35cqw);
+  pointer-events: none;
+}
+#lens-status:empty { display: none; }

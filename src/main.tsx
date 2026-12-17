@@ -39,6 +39,7 @@ const keys: Record<string, string> = {
   arrowdown: "down",
   enter: "ok",
   b: "bs",
+  a: "ar",
   s: "strips",
   l: "library",
   q: "save",

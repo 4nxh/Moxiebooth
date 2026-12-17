@@ -1,4 +1,4 @@
-import { paint, labels, start, frame, layer, live, video, switchCamera, cameraFacing, mobileCamera, demoMode, type CameraFacing } from "./render";
+import { paint, labels, start, frame, layer, live, video, switchCamera, cameraFacing, mobileCamera, demoMode, type CameraFacing, AR_START, isFaceLens, prepareFaces } from "./render";
 import gift from "../config.json";
 import { tone, setSound } from "./main";
 import { paperNames, renderStrip } from "./strips";
@@ -114,6 +114,7 @@ function announce() {
 }
 function selectEffect(i: number) {
   fx = wrap(i, labels.length);
+  if (isFaceLens(fx)) prepareFaces();
   hud();
   if (mode === "live") announce();
 }
@@ -348,10 +349,17 @@ function hud() {
     pager.title = "Next effects page";
     pager.onclick = () => action("tele", true);
     el.append(pager);
+    const ar = document.createElement("button");
+    ar.className = "ar-key";
+    ar.textContent = effectBase() === AR_START ? "FILM" : "AR LENSES";
+    ar.title = effectBase() === AR_START ? "Return to color effects" : "Open face-tracked AR lenses";
+    ar.onclick = () => { fx = effectBase() === AR_START ? 0 : AR_START; hud(); };
+    el.append(ar);
     el.querySelectorAll<HTMLButtonElement>(".grid button").forEach(
       (b, i) =>
         (b.onclick = () => {
           fx = effectBase() + i;
+          if (isFaceLens(fx)) prepareFaces();
           change("live");
           announce();
         }),
@@ -490,7 +498,8 @@ function hud() {
       (focus || disp === 0
         ? '<i class="' + (focus ? "locked" : "") + '"></i>'
         : "") +
-      (guides ? '<div class="guides"></div>' : "");
+      (guides ? '<div class="guides"></div>' : "") +
+      (isFaceLens(fx) ? '<div id="lens-status" role="status"></div>' : "");
     const link = el.querySelector<HTMLButtonElement>(".strip-link");
     if (link) {
       link.hidden = movie;
@@ -906,12 +915,19 @@ export function action(k: string, down: boolean) {
     change(mode === "play" ? "live" : "play");
     return;
   }
+  if (k === "ar" && !recorder) {
+    fx = AR_START;
+    prepareFaces();
+    change("effects");
+    return;
+  }
   if (k === "bs") {
     change(mode === "effects" ? "live" : "effects");
     return;
   }
   if (mode === "effects") {
     if (k === "ok") {
+      if (isFaceLens(fx)) prepareFaces();
       change("live");
       announce();
       return;
