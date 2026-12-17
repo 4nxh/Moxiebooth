@@ -41,6 +41,13 @@ const jpeg = (c: HTMLCanvasElement, type = "image/jpeg") =>
     c.toBlob((b) => (b ? resolve(b) : reject()), type, 0.97),
   );
 import { savePanel, type Shot } from "./save";
+import {
+  browserMediaUrl,
+  deleteBrowserShot,
+  isBrowserShot,
+  listBrowserShots,
+  saveBrowserShot,
+} from "./browserGallery";
 let saveKey: ((k: string) => void) | undefined;
 let pendingDedication = false;
 function openSave() {
@@ -168,13 +175,14 @@ const stamp = () =>
     ? gift.SPECIAL_DATE ||
       new Date().toLocaleDateString("sv-SE").replaceAll("-", ".")
     : "";
-const media = (id: string) => "/api/media/" + id;
+const media = (id: string) => browserMediaUrl(id) || "/api/media/" + id;
 const wrap = (n: number, len: number) => (n + len) % len;
 function message(text: string, ms = 2300) {
   $("notice").textContent = text;
   clearTimeout(notice);
   notice = window.setTimeout(() => ($("notice").textContent = ""), ms);
 }
+let serverAvailable: boolean | null = null;
 async function api(
   url: string,
   body?: FormData,
@@ -188,9 +196,42 @@ async function api(
   if (!res.ok) throw Error("Local storage unavailable");
   return res.json();
 }
+async function saveCapture(
+  url: string,
+  form: FormData,
+  blob: Blob,
+  extension: "jpg" | "mp4" | "webm",
+  frames: string[] | null = null,
+  countPhoto = false,
+) {
+  if (serverAvailable !== false) {
+    try {
+      return await api(url, form);
+    } catch {
+      serverAvailable = false;
+    }
+  }
+  const saved = await saveBrowserShot(blob, extension, frames, countPhoto);
+  message("Saved in this browser", 3500);
+  return saved;
+}
+const shotTime = (shot: Shot) =>
+  shot.created ?? Number(shot.id.split(".")[0]) / 1_000_000;
 async function refresh() {
   const current = shots[index];
-  const list: Shot[] = await api("/api/gallery");
+  const [server, browser] = await Promise.allSettled([
+    api("/api/gallery") as Promise<Shot[]>,
+    listBrowserShots(),
+  ]);
+  if (server.status === "rejected" && browser.status === "rejected")
+    throw Error("Gallery unavailable");
+  serverAvailable = server.status === "fulfilled";
+  const byId = new Map<string, Shot>();
+  if (browser.status === "fulfilled")
+    browser.value.forEach((shot) => byId.set(shot.id, shot));
+  if (server.status === "fulfilled")
+    server.value.forEach((shot) => byId.set(shot.id, shot));
+  const list = [...byId.values()].sort((a, b) => shotTime(b) - shotTime(a));
   if (
     list.some(
       (x) =>
@@ -439,12 +480,19 @@ async function record() {
       $("rec").textContent = "";
       try {
         if (!chunks.length) throw Error();
+        const blob = new Blob(chunks, {
+          type: chunks[0].type || mimeType,
+        });
         const data = new FormData();
-        data.append(
-          "original",
-          new Blob(chunks, { type: chunks[0].type || mimeType }),
+        data.append("original", blob);
+        shots.unshift(
+          await saveCapture(
+            "/api/video",
+            data,
+            blob,
+            blob.type.includes("mp4") ? "mp4" : "webm",
+          ),
         );
-        shots.unshift(await api("/api/video", data));
         index = 0;
         change("play");
       } catch {
@@ -519,6 +567,8 @@ export async function boot(openTutorial: () => void) {
   }
   try {
     await refresh();
+    if (serverAvailable === false)
+      message("Browser saving on · Captures stay on this device", 5000);
   } catch {
     message("Gallery offline");
   }
@@ -580,7 +630,14 @@ async function shoot() {
       form.append("original", original);
       form.append("clean", clean);
       form.append("layer", overlay);
-      const saved = await api("/enhance", form);
+      const saved = await saveCapture(
+        "/enhance",
+        form,
+        original,
+        "jpg",
+        null,
+        true,
+      );
       frameIds.push(saved.id);
       shots.unshift(saved);
       if (saved.count === 10) surprise = true;
@@ -606,10 +663,13 @@ async function shoot() {
       } finally {
         images.forEach((image) => image.close());
       }
+      const stripBlob = await jpeg(c);
       const form = new FormData();
-      form.append("original", await jpeg(c));
+      form.append("original", stripBlob);
       for (const name of frameIds) form.append("frames", name);
-      shots.unshift(await api("/api/strip", form));
+      shots.unshift(
+        await saveCapture("/api/strip", form, stripBlob, "jpg", frameIds),
+      );
     }
     index = 0;
     change("play");
@@ -629,7 +689,7 @@ async function shoot() {
     if (surprise) await dedication(gift.TENTH_MESSAGE);
     change("live");
   } catch {
-    message("Capture failed · Check local server");
+    message("Capture failed · Storage unavailable");
   } finally {
     busy = false;
     stripActive = false;
@@ -707,7 +767,10 @@ export function action(k: string, down: boolean) {
     return;
   if (mode === "delete") {
     if (k === "ok")
-      api(media(shots[index].id), undefined, "DELETE")
+      (isBrowserShot(shots[index].id)
+        ? deleteBrowserShot(shots[index].id)
+        : api(media(shots[index].id), undefined, "DELETE")
+      )
         .then(() => refresh())
         .then(() => change("play"))
         .catch(() => message("Delete failed"));

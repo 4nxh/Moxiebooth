@@ -1,11 +1,13 @@
 import QRCode from "qrcode";
 import { paperNames, renderStrip } from "./strips";
+import { browserMediaUrl, isBrowserShot } from "./browserGallery";
 
 export type Shot = {
   id: string;
   enhanced: string | null;
   state: string;
   frames?: string[] | null;
+  created?: number;
 };
 const headers = { "X-Moxie": "local" };
 const destroy = (key: string) =>
@@ -116,9 +118,10 @@ export function savePanel(
     const images: ImageBitmap[] = [];
     try {
       for (const part of parts) {
+        const mediaId =
+          (source.value === "enhanced" && part.enhanced) || part.id;
         const response = await fetch(
-          "/api/media/" +
-            ((source.value === "enhanced" && part.enhanced) || part.id),
+          browserMediaUrl(mediaId) || "/api/media/" + mediaId,
         );
         if (!response.ok) throw Error();
         const file = await response.blob();
@@ -173,7 +176,8 @@ export function savePanel(
         " · " +
         (file.size / 1048576).toFixed(2) +
         " MB";
-      qr.disabled = false;
+      qr.disabled = isBrowserShot(shot.id);
+      if (qr.disabled) qr.textContent = "QR needs local server";
     } catch {
       if (seq === revision)
         summary.textContent = "Image unavailable. Try another photo.";

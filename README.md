@@ -1,6 +1,6 @@
 # Moxie Booth · MB–01
 
-A silver digital camera for two. Everything runs on the computer that opens the booth.
+A silver digital camera for two. Everything runs on the computer that opens the booth. A deployed copy without the local server saves captures in that browser instead.
 
 ![Camera with two tracked faces](previews/cat.png)
 
@@ -66,7 +66,7 @@ Setup creates .envcam with Python 3.12. It selects CUDA 12.8 wheels when nvidia-
 
 ## Files and privacy
 
-- The app saves full-size filtered JPEG originals, .enhanced.jpg copies, printed strips and MP4 or WebM videos in [gallery](gallery/). The gallery listens on 127.0.0.1. QR sharing temporarily serves only the selected export on a separate local network port. The files are ordinary local files. Keep the folder outside cloud sync if you want it to stay exclusively on this device.
+- With the local server, the app saves full-size filtered JPEG originals, .enhanced.jpg copies, printed strips and MP4 or WebM videos in [gallery](gallery/). Without it, such as on a deployed static link, captures are saved in IndexedDB in the current browser on the current device. They remain available in playback after refresh, but clearing site data deletes them and they do not sync to another browser or device. AI enhancement and QR sharing still need the local server. The gallery listens on 127.0.0.1. QR sharing temporarily serves only the selected export on a separate local network port. The files are ordinary local files. Keep the folder outside cloud sync if you want it to stay exclusively on this device.
 - The camera requests high-resolution video. Live rendering targets 30 fps at 1280 pixels wide, reducing shader resolution under load. Stills use the negotiated source dimensions. A denied camera switches to the sample. Reload with permission to retry. The microphone is requested for recording only. Denial produces silent video. Stop recording before closing the tab.
 - [src/render.ts](src/render.ts) combines WebGL2 color processing and a transparent layer with grain, scanlines, date and artwork. [src/cat.ts](src/cat.ts) tracks up to two faces locally. Enable WebGL2 for the full effect set.
 - [server.py](server.py) saves the original first. POST /enhance also accepts a clean filtered frame and an overlay. A single worker runs [enhance.py](enhance.py) using Spandrel, tiled Real-ESRGAN x4v3 downsampled to 2×, facexlib alignment, GFPGAN v1.4 at 50% blend, mild sharpening and overlay compositing. CUDA, MPS or CPU is selected at runtime. The first job includes model loading. A failed job leaves the original available. Restarting resumes pending jobs. Video bypasses AI.

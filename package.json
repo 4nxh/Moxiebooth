@@ -4,7 +4,7 @@
   "description": "A local silver compact camera and private photo booth for two.",
   "main": "index.js",
   "scripts": {
-    "test": "node tests/tutorial.mjs && node tests/camera.mjs && node tests/video.mjs && node tests/strip.mjs && node tests/layout.mjs && node tests/library.mjs && node tests/save.mjs",
+    "test": "node tests/tutorial.mjs && node tests/camera.mjs && node tests/video.mjs && node tests/strip.mjs && node tests/layout.mjs && node tests/library.mjs && node tests/save.mjs && node tests/browser.mjs",
     "build": "tsc --noEmit && vite build",
     "start": "npm run build && node start.mjs",
     "dev": "vite",

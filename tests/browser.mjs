@@ -1,0 +1,130 @@
+import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { extname, join, normalize } from "node:path";
+
+// Static-only check: no FastAPI server, so captures must save in IndexedDB
+// and still be in playback after a reload. Run `npm run build` first.
+const types = {
+  ".html": "text/html",
+  ".js": "text/javascript",
+  ".css": "text/css",
+  ".png": "image/png",
+  ".woff": "font/woff",
+  ".woff2": "font/woff2",
+};
+const server = createServer(async (req, res) => {
+  const pathname = req.url.split("?")[0];
+  const path =
+    pathname === "/" ? "dist/index.html" : normalize(join("dist", pathname));
+  try {
+    const body = await readFile(path);
+    res.writeHead(200, {
+      "content-type": types[extname(path)] || "application/octet-stream",
+    });
+    res.end(body);
+  } catch {
+    res.writeHead(404);
+    res.end();
+  }
+});
+await new Promise((resolve) => server.listen(8899, "127.0.0.1", resolve));
+
+const browser = await chromium.launch({
+  ...(process.env.CHROME_PATH
+    ? { executablePath: process.env.CHROME_PATH }
+    : { channel: process.env.BROWSER || "msedge" }),
+  args: [
+    "--use-fake-device-for-media-stream",
+    "--use-fake-ui-for-media-stream",
+    "--enable-unsafe-swiftshader",
+    "--autoplay-policy=no-user-gesture-required",
+  ],
+});
+const context = await browser.newContext({
+  viewport: { width: 1160, height: 800 },
+  acceptDownloads: true,
+});
+const p = await context.newPage();
+const errors = [];
+p.on("pageerror", (e) => errors.push(e));
+await p.addInitScript(() => localStorage.setItem("moxie.tour.v1", "done"));
+const stored = () =>
+  p.evaluate(
+    async () =>
+      await new Promise((resolve, reject) => {
+        const req = indexedDB.open("moxiebooth", 1);
+        req.onsuccess = () => {
+          const get = req.result
+            .transaction("shots")
+            .objectStore("shots")
+            .getAll();
+          get.onsuccess = () =>
+            resolve(
+              get.result.map((s) => ({
+                id: s.id,
+                size: s.blob.size,
+                type: s.blob.type,
+              })),
+            );
+          get.onerror = () => reject(get.error);
+        };
+        req.onerror = () => reject(req.error);
+      }),
+  );
+try {
+  await p.goto("http://127.0.0.1:8899/?demo", {
+    waitUntil: "domcontentloaded",
+  });
+  await p.waitForSelector("header", { timeout: 15000 });
+
+  await p.keyboard.press("Space");
+  await p.waitForSelector("#hud img[src^='blob:']", { timeout: 15000 });
+  assert.equal((await stored()).length, 1);
+  await p.waitForTimeout(3000);
+  await p.keyboard.press("p");
+  await p.waitForSelector("#hud img[src^='blob:']", { timeout: 10000 });
+  await p.keyboard.press("q");
+  await p.waitForSelector(".exporter", { timeout: 10000 });
+  await p.waitForFunction(
+    () => document.querySelector(".summary")?.textContent !== "Preparing…",
+    null,
+    { timeout: 10000 },
+  );
+  assert.notEqual(
+    await p.locator(".summary").textContent(),
+    "Image unavailable. Try another photo.",
+  );
+  await p.waitForSelector(".exporter .get[href^='blob:']", { timeout: 10000 });
+  assert.equal(await p.locator(".showQR").isDisabled(), true);
+  const [download] = await Promise.all([
+    p.waitForEvent("download"),
+    p.locator(".exporter .get").click(),
+  ]);
+  assert.match(download.suggestedFilename(), /^Moxie-local-.*\.jpg$/);
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(400);
+  await p.keyboard.press("p");
+  await p.waitForTimeout(400);
+  await p.keyboard.press("c");
+  await p.waitForTimeout(400);
+  await p.keyboard.press("Space");
+  await p.waitForSelector("#rec:not(:empty)", { timeout: 10000 });
+  await p.waitForTimeout(1800);
+  await p.keyboard.press("Space");
+  await p.waitForSelector("#hud video[src^='blob:']", { timeout: 15000 });
+  assert.equal((await stored()).length, 2);
+
+  await p.reload({ waitUntil: "domcontentloaded" });
+  await p.waitForSelector("header", { timeout: 15000 });
+  await p.keyboard.press("p");
+  await p.waitForSelector("#hud video[src^='blob:']", { timeout: 10000 });
+  await p.keyboard.press("ArrowRight");
+  await p.waitForSelector("#hud img[src^='blob:']", { timeout: 10000 });
+  assert.equal(errors.length, 0);
+  console.log("Browser saving photo, video, export and reload passed");
+} finally {
+  await browser.close();
+  server.close();
+}
