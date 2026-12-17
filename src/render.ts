@@ -1,6 +1,7 @@
 import { faceState, prepareFaces, projectFaces, resetFaces, trackFaces } from "./faceTracker";
 import { drawLens, lensNames, type LensName } from "./faceLenses";
 import grades from "./grades.json";
+import { adjusted, adjustCanvas } from "./adjustments";
 import { VIDEO_FPS } from "./video60";
 import { filter, decorate } from "./effects";
 export const AR_START = 18 + grades.length;
@@ -180,7 +181,7 @@ export function paint(
   const scale = full || small ? 1 : quality;
   const lens = isFaceLens(fx);
   const colorEffect = lens ? 0 : fx;
-  const filtered = colorEffect === 0 ? null : filter(
+  const filtered = colorEffect === 0 && !adjusted() ? null : filter(
     src,
     Math.round(W * scale),
     Math.round(H * scale),
@@ -207,6 +208,7 @@ export function paint(
       H,
     );
     c.restore();
+    adjustCanvas(c);
   }
   const l = layer.getContext("2d")!;
   l.clearRect(0, 0, W, H);

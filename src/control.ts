@@ -1,5 +1,6 @@
 import { VIDEO_FPS, lockVideo60 } from "./video60";
 import { powerOn, dissolveBoot } from "./bootScreen";
+import { adjustments, setColorAdjustment, type AdjustmentKey, type Adjustments } from "./adjustments";
 import { paint, labels, start, frame, layer, live, video, switchCamera, cameraFacing, mobileCamera, demoMode, type CameraFacing, AR_START, isFaceLens, prepareFaces, setRecordingMode } from "./render";
 import gift from "../config.json";
 import { tone, setSound } from "./main";
@@ -85,7 +86,7 @@ let shots: Shot[] = [],
   focus = false,
   busy = false,
   ready = false,
-  flash = true,
+  flash = mobileCamera,
   movie = false;
 let mode = "live",
   comparing = false,
@@ -268,11 +269,26 @@ async function refresh() {
   )
     hud();
 }
+export type DesktopState = Adjustments & { enabled: boolean; flash: boolean; flashEnabled: boolean };
+let updateDesktop: (state: DesktopState) => void = () => {};
+const canAdjust = () => !mobileCamera && ready && !busy && !focus && mode === "live";
+export function adjustCamera(key: AdjustmentKey, value: number) {
+  if (!canAdjust()) return;
+  setColorAdjustment(key, value);
+  syncFlip();
+}
+export function toggleScreenFlash() {
+  if (!canAdjust() || movie || recorder) return;
+  flash = !flash;
+  hud();
+  message(flash ? "Screen flash ON" : "Screen flash OFF", 1200);
+}
 export type FlipState = { enabled: boolean; facing: CameraFacing; switching: boolean };
 let updateFlip: (state: FlipState) => void = () => {};
 let switchingCamera = false;
 const mirrorPreferences: Record<CameraFacing, boolean> = { user: true, environment: false };
 function syncFlip() {
+  if (!mobileCamera) updateDesktop({ ...adjustments, enabled: canAdjust(), flash, flashEnabled: !movie && !recorder });
   if (mobileCamera) updateFlip({
     enabled: ready && !demoMode && mode === "live" && !busy && !recorder && !focus,
     facing: cameraFacing,
@@ -673,9 +689,10 @@ async function dedication(line: string, opening = false) {
   } finally { panel.hidden = true; }
 }
 let showTutorial: () => void;
-export async function boot(openTutorial: () => void, onFlipState?: (state: FlipState) => void) {
+export async function boot(openTutorial: () => void, onFlipState?: (state: FlipState) => void, onDesktopState?: (state: DesktopState) => void) {
   showTutorial = openTutorial;
   if (onFlipState) updateFlip = onFlipState;
+  if (onDesktopState) updateDesktop = onDesktopState;
   const intro = powerOn().catch(error => console.warn("Startup artwork unavailable", error));
   if (localHost) try {
     const values = await api("/api/config");
@@ -717,6 +734,20 @@ export async function boot(openTutorial: () => void, onFlipState?: (state: FlipS
     if (shots.some((s) => s.state === "pending")) refresh().catch(() => {});
   }, 2500);
 }
+// White viewport acts as a soft screen light. It is never drawn into the photo.
+async function illuminateScreen() {
+  const overlay = $("screen-flash");
+  overlay.hidden = false;
+  // Wait long enough for a display refresh and camera auto-exposure.
+  await wait(260);
+  if (live && typeof video.requestVideoFrameCallback === "function") {
+    await new Promise<void>(resolve => {
+      let id = 0;
+      const timeout = window.setTimeout(() => { video.cancelVideoFrameCallback(id); resolve(); }, 100);
+      id = video.requestVideoFrameCallback(() => { clearTimeout(timeout); resolve(); });
+    });
+  }
+}
 async function shoot() {
   busy = true;
   syncFlip();
@@ -744,14 +775,19 @@ async function shoot() {
       if (cancelled) return;
       const still = document.createElement("canvas");
       const print = strip ? document.createElement("canvas") : undefined;
-      paint(still, fx, zoom, options[4], stamp(), true, false, print);
+      const useScreenFlash = flash && !mobileCamera && !document.hidden;
+      try {
+        if (useScreenFlash) await illuminateScreen();
+        if (cancelled) return;
+        paint(still, fx, zoom, options[4], stamp(), true, false, print);
+      } finally { $("screen-flash").hidden = true; }
       // Only encode extra enhancement inputs if the local backend can use them.
       const files = Promise.all([
         jpeg(still),
         serverAvailable === false ? Promise.resolve(null) : jpeg(frame),
         serverAvailable === false ? Promise.resolve(null) : jpeg(layer, "image/png"),
       ] as const);
-      if (flash)
+      if (flash && mobileCamera)
         $("lcd").animate(
           [{ filter: "brightness(0) invert(1)" }, { filter: "none" }],
           { duration: 260 },
@@ -827,6 +863,7 @@ async function shoot() {
     busy = false;
     syncFlip();
     stripActive = false;
+    $("screen-flash").hidden = true;
     $("count").textContent = "";
     lockFocus(false);
   }
@@ -1054,7 +1091,7 @@ export function action(k: string, down: boolean) {
       mag = 1;
     }
   } else {
-    if (k === "flash") flash = !flash;
+    if (k === "flash" && !movie) flash = !flash;
     if (k === "disp") disp = (disp + 1) % 3;
     if (k === "left" || k === "right") {
       selectEffect(fx + dir);

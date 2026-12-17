@@ -84,6 +84,30 @@ try {
   });
   await p.waitForSelector("header", { timeout: 15000 });
 
+  // Desktop control bank affects the actual rendered image, and flash is opt-in.
+  const bank = p.locator(".desktop-adjustments");
+  await bank.waitFor({state:"visible"});
+  assert.equal(await bank.getByRole("button",{name:"Screen flash"}).getAttribute("aria-pressed"),"false");
+  const brightness = () => p.locator("#view").evaluate(canvas => {
+    const c = canvas.getContext("2d");
+    const pixels = c.getImageData(Math.floor(canvas.width*.4),Math.floor(canvas.height*.4),20,20).data;
+    let sum = 0; for(let i=0;i<pixels.length;i+=4) sum += pixels[i]+pixels[i+1]+pixels[i+2]; return sum;
+  });
+  const baseline = await brightness();
+  await bank.getByRole("button",{name:"Exposure up"}).click();
+  await p.waitForTimeout(250);
+  assert.ok(await brightness() > baseline);
+  await bank.getByRole("button",{name:"Exposure down"}).click();
+  await bank.getByRole("button",{name:"Tint",exact:true}).click();
+  await bank.getByRole("slider",{name:"Tint amount"}).fill("50");
+  await bank.getByRole("button",{name:"RESET"}).click();
+  await bank.getByRole("button",{name:"Tint",exact:true}).click();
+  await bank.getByRole("button",{name:"Warmth",exact:true}).click();
+  await bank.getByRole("slider",{name:"Warmth amount"}).fill("50");
+  await bank.getByRole("button",{name:"RESET"}).click();
+  await bank.getByRole("button",{name:"Warmth",exact:true}).click();
+  await bank.getByRole("button",{name:"Screen flash"}).click();
+  assert.equal(await bank.getByRole("button",{name:"Screen flash"}).getAttribute("aria-pressed"),"true");
   // Held zoom advances at a constant rate, stops on release, and clamps at 1×/5×.
   const readZoom = async () => parseFloat(await p.locator("#zoom-readout").textContent());
   await p.locator("#zoom-readout").waitFor();
@@ -126,6 +150,10 @@ try {
   await p.locator(".ar-key").click();
   await p.keyboard.press("Enter");
   await p.keyboard.press("Space");
+  await p.locator("#screen-flash").waitFor({state:"visible",timeout:10000});
+  assert.equal(await p.locator("#count").textContent(),"");
+  assert.equal(await p.locator("#screen-flash").evaluate(el => getComputedStyle(el).backgroundColor),"rgb(255, 255, 255)");
+  await p.locator("#screen-flash").waitFor({state:"hidden"});
   await p.waitForSelector("#hud img[src^='blob:']", { timeout: 15000 });
   assert.equal((await stored()).length, 1);
   await p.waitForTimeout(3000);
@@ -212,6 +240,7 @@ try {
     };
   });
   await page.goto("http://moxie.localhost:8899/");
+  assert.equal(await page.locator(".desktop-adjustments").count(),0);
   const flip = page.locator(".flip-camera");
   await flip.waitFor({ state: "visible", timeout: 15000 });
   await page.waitForFunction(() => !document.querySelector(".flip-camera").disabled, null, { timeout: 15000 });
