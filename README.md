@@ -8,6 +8,10 @@
 </p>
 
 <p align="center">
+  <strong>Live app:</strong> <a href="https://moxiebooth.vercel.app">moxiebooth.vercel.app</a>
+</p>
+
+<p align="center">
   <img src="https://img.shields.io/badge/React-TypeScript-20232a?style=flat-square&logo=react&logoColor=61DAFB" alt="React and TypeScript">
   <img src="https://img.shields.io/badge/Vite-Frontend-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite">
   <img src="https://img.shields.io/badge/Storage-IndexedDB-555555?style=flat-square" alt="IndexedDB">
