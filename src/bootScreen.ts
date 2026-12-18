@@ -36,7 +36,7 @@ export async function powerOn() {
   }
   ctx.fillStyle="#63514a";ctx.textAlign="center";
   ctx.font=Math.round(w*.023)+"px monospace";
-  ctx.fillText("M B – 0 1   /   D I G I T A L  C A M E R A",w/2,h*.77,w*.88);
+  ctx.fillText("M B - 0 1   /   D I G I T A L  C A M E R A",w/2,h*.77,w*.88);
   ctx.fillStyle="#7b463716";
   for(let y=0;y<h;y+=3)ctx.fillRect(0,y,w,1);
   canvas.dataset.phase="logo";

@@ -192,7 +192,7 @@ function Camera() {
             <canvas id="boot-screen" aria-hidden="true" data-phase="power" />
             {tour && <Tutorial close={() => setTour(false)} />}
           </div>
-          <div className="engraved">MOXIE BOOTH · MB–01</div>
+          <div className="engraved">MOXIE BOOTH · MB-01</div>
           <i id="lamp" />
           <div className="rocker">
             {btn("wide", "Zoom out · −", "W")}

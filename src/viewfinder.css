@@ -516,7 +516,7 @@ main {
 }
 #lens-status:empty { display: none; }
 
-/* MB–01 power-on animation. The physical camera body stays still. */
+/* MB-01 power-on animation. The physical camera body stays still. */
 #boot-screen { z-index: 5; pointer-events: none; background: #050606; }
 #boot-screen[hidden] { display: none; }
 #boot-screen[data-phase="power"] {
